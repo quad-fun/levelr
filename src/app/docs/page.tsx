@@ -588,15 +588,15 @@ export default function HowToGuidePage() {
               <ul className="space-y-2 text-gray-700">
                 <li className="flex items-start">
                   <Shield className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0" />
-                  <span>Documents encrypted during AI analysis</span>
+                  <span>Documents travel over TLS to our server and AI provider</span>
                 </li>
                 <li className="flex items-start">
                   <Shield className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0" />
-                  <span>Immediately deleted after processing</span>
+                  <span>Private temporary uploads are removed after processing; interrupted uploads expire within two days</span>
                 </li>
                 <li className="flex items-start">
                   <Shield className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0" />
-                  <span>No financial data retained on servers</span>
+                  <span>History is encrypted on this device; AI provider retention follows its service policy</span>
                 </li>
                 <li className="flex items-start">
                   <Shield className="h-5 w-5 text-green-600 mt-0.5 mr-2 flex-shrink-0" />

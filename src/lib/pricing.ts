@@ -87,7 +87,7 @@ export async function createCheckoutSession(email: string): Promise<{ url: strin
 
 // Feature flags for gradual rollout
 export const FEATURE_FLAGS = {
-  ENABLE_AUTH: process.env.NEXT_PUBLIC_ENABLE_AUTH === 'true',
+  ENABLE_AUTH: true,
   ENABLE_USAGE_LIMITS: process.env.NEXT_PUBLIC_ENABLE_USAGE_LIMITS === 'true',
   ENABLE_PAYMENTS: process.env.NEXT_PUBLIC_ENABLE_PAYMENTS === 'true',
   ENABLE_TEAM_FEATURES: process.env.NEXT_PUBLIC_ENABLE_TEAMS === 'true'

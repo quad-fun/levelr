@@ -6,38 +6,48 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "export": "next export",
-    "analyze": "ANALYZE=true npm run build"
+    "analyze": "ANALYZE=true npm run build",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.60.0",
-    "@clerk/nextjs": "^6.33.6",
-    "@vercel/blob": "^1.1.1",
-    "crypto-js": "^4.2.0",
-    "date-fns": "^4.1.0",
-    "docx": "^9.5.1",
-    "jspdf": "^3.0.2",
-    "jspdf-autotable": "^5.0.2",
-    "lucide-react": "^0.539.0",
-    "next": "15.4.6",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "react-dropzone": "^14.3.8",
-    "stripe": "^18.4.0",
-    "xlsx": "^0.18.5"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@clerk/nextjs": "^7.10.12",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@vercel/blob": "^2.9.0",
+    "date-fns": "^4.4.0",
+    "docx": "^9.16.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^1.86.0",
+    "next": "^16.5.0",
+    "react": "19.2",
+    "react-dom": "19.2",
+    "react-dropzone": "^20.2.1",
+    "server-only": "^0.0.1",
+    "stripe": "^23.2.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
-    "@types/crypto-js": "^4.2.2",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.4.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "^4.6.6"
+    }
   }
 }

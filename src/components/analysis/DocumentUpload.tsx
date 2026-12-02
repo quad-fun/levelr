@@ -3,8 +3,9 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Upload, File, AlertCircle } from 'lucide-react';
-import { processDocument, ProcessedDocument, detectFileType } from '@/lib/document-processor';
-import { upload } from '@vercel/blob/client';
+import type { ProcessedDocument } from '@/lib/document-processor';
+import { prepareUpload } from '@/lib/prepare-upload';
+import { useAuth } from '@clerk/nextjs';
 
 interface DocumentUploadProps {
   onFileSelect: (file: File, processedDoc: ProcessedDocument) => void;
@@ -12,6 +13,7 @@ interface DocumentUploadProps {
 }
 
 export default function DocumentUpload({ onFileSelect, isProcessing }: DocumentUploadProps) {
+  const { userId } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
 
@@ -20,75 +22,19 @@ export default function DocumentUpload({ onFileSelect, isProcessing }: DocumentU
     setUploadProgress(null);
     
     try {
-      console.log('Processing file:', file.name, 'Type:', file.type, 'Size:', Math.round(file.size / (1024 * 1024)), 'MB');
-      
-      // For large files, use blob storage workflow
-      if (file.size > 4 * 1024 * 1024) { // 4MB threshold
-        console.log('Large file detected, using Vercel Blob client upload');
-        
-        setUploadProgress('Uploading large file...');
-        
-        // Use official Vercel Blob client upload with multipart for large files
-        console.log('Starting blob upload...');
-        const blob = await upload(file.name, file, {
-          access: 'public',
-          multipart: true, // Key for large files - splits into parts, uploads in parallel
-          handleUploadUrl: '/api/blob/upload',
-        });
-        
-        console.log('File uploaded to blob storage:', blob.url);
-        setUploadProgress('Upload complete, verifying file...');
-        
-        // Wait a moment for blob to be fully available across Vercel's CDN
-        console.log('Waiting for blob propagation...');
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        // Verify blob is accessible before proceeding
-        setUploadProgress('Verifying file accessibility...');
-        try {
-          const testResponse = await fetch(blob.url, { method: 'HEAD' });
-          if (!testResponse.ok) {
-            throw new Error(`Blob not yet accessible: ${testResponse.status}`);
-          }
-          console.log('Blob verified as accessible');
-        } catch (error) {
-          console.warn('Blob verification failed, proceeding anyway:', error);
-        }
-        
-        setUploadProgress('File ready for analysis');
-        
-        // Create a processedDoc with blob URL reference
-        const processedDoc: ProcessedDocument = {
-          content: blob.url, // Store blob URL instead of file content
-          fileType: detectFileType(file.name, file.type),
-          fileName: file.name,
-          isBase64: false,
-          useBlobStorage: true // Flag to indicate blob storage usage
-        };
-        
-        setUploadProgress(null); // Clear progress before analysis starts
-        onFileSelect(file, processedDoc);
-        
-      } else {
-        // For smaller files, use original processing
-        const processedDoc = await processDocument(file);
-        
-        console.log('Document processed successfully:', {
-          fileType: processedDoc.fileType,
-          isBase64: processedDoc.isBase64,
-          contentLength: processedDoc.content.length
-        });
-        
-        onFileSelect(file, processedDoc);
-      }
-      
+      if (!userId) throw new Error('Sign in before uploading a document.');
+      setUploadProgress('Preparing your document…');
+      const processedDoc = await prepareUpload(file, userId);
+      setUploadProgress(null);
+      onFileSelect(file, processedDoc);
+
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to process file. Please try again.';
       setError(errorMessage);
       setUploadProgress(null); // Clear progress on error
       console.error('File processing error:', err);
     }
-  }, [onFileSelect]);
+  }, [onFileSelect, userId]);
 
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
@@ -111,8 +57,6 @@ export default function DocumentUpload({ onFileSelect, isProcessing }: DocumentU
       'application/pdf': ['.pdf'],
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
       'application/vnd.ms-excel': ['.xls'],
-      'application/msword': ['.doc'],
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
       'text/plain': ['.txt'],
       'image/png': ['.png'],
       'image/jpeg': ['.jpg', '.jpeg']
@@ -189,7 +133,7 @@ export default function DocumentUpload({ onFileSelect, isProcessing }: DocumentU
           </div>
           <div className="ml-3">
             <p className="text-sm text-green-700">
-              <strong>Secure Processing:</strong> Documents are encrypted during AI analysis and immediately deleted. No financial data is retained after your session.
+              <strong>Private processing:</strong> Document content is sent to our AI provider for analysis. Large files use private temporary storage and are removed after processing; interrupted uploads expire automatically within two days. Saved results stay encrypted on this device until you delete them.
             </p>
           </div>
         </div>

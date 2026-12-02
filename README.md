@@ -1,5 +1,7 @@
 # Levelr - Complete Construction Procurement Platform
 
+Current setup: [Authentication and browser-first storage](docs/auth-and-storage.md). Clerk login is mandatory. History stays encrypted on this device; AI calls and private temporary uploads use server services. Copy `.env.example` for the required configuration.
+
 **Prevent million-dollar bid mistakes with AI-powered risk analysis and professional RFP generation**
 
 Levelr is the first complete construction bidding ecosystem that combines AI-enhanced RFP generation with comprehensive bid analysis. From creating professional RFPs to analyzing received bids, Levelr provides end-to-end procurement intelligence for real estate developers managing $5M+ projects.
@@ -18,7 +20,7 @@ Levelr is the first complete construction bidding ecosystem that combines AI-enh
 - **RFP Quality**: "Generate better RFPs that attract more competitive bids"
 - **Risk Prevention**: "Prevent million-dollar bid mistakes with AI-powered risk analysis"
 - **Market Intelligence**: "Leverage historical data for smarter procurement decisions"
-- **Security Promise**: "Documents encrypted during AI analysis, immediately deleted after processing"
+- **Private Processing**: "Authenticated AI analysis, private temporary uploads, and encrypted browser-local history"
 
 ## 🏗️ Key Features
 
@@ -56,9 +58,9 @@ Levelr is the first complete construction bidding ecosystem that combines AI-enh
 - **Mock Data Testing**: Toggle realistic project data for comprehensive workflow testing
 
 ### **🔒 Security & Privacy**
-- **Browser-Only Processing**: All analysis happens locally with no server storage
-- **Document Encryption**: Files encrypted during AI analysis, immediately deleted afterward
-- **Zero Data Retention**: No permanent storage of financial documents or data
+- **Browser-First Processing**: Editing, history and exports stay local; AI calls use authenticated server routes
+- **Document Protection**: TLS transport and private temporary uploads removed after analysis, with expiry for interrupted uploads
+- **Local History**: Financial analysis results remain encrypted on this device until deleted; AI-provider retention follows its service policy
 - **Session-Based**: Automatic cleanup with localStorage for analysis history only
 
 ## 🏢 Target Market
@@ -80,7 +82,7 @@ Levelr is the first complete construction bidding ecosystem that combines AI-enh
 - **Security**: Client-side processing with encrypted cloud AI integration
 
 ### **Backend**
-- **Infrastructure**: Vercel Edge Functions (serverless, no persistent storage)
+- **Infrastructure**: Vercel Node.js Functions and private temporary Blob storage
 - **AI Integration**: Claude 3.5 Sonnet for document analysis and RFP content generation
 - **APIs**: RESTful endpoints for analysis (`/api/claude`) and RFP generation (`/api/rfp/generate`)
 - **File Processing**: Multi-format support (PDF, Excel, images, text) with proper content extraction
@@ -115,9 +117,11 @@ Levelr is the first complete construction bidding ecosystem that combines AI-enh
    STRIPE_SECRET_KEY=sk_test_...
    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
    
-   # Authentication (if enabled)
-   BASIC_AUTH_USER=levelr
-   BASIC_AUTH_PASSWORD=demo2024
+   # Required authentication and storage (see .env.example)
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=...
+   CLERK_SECRET_KEY=...
+   STORAGE_ENCRYPTION_SECRET=...
+   PRIVATE_BLOB_READ_WRITE_TOKEN=...
    ```
 
 3. **Start development:**
@@ -151,20 +155,11 @@ Levelr is the first complete construction bidding ecosystem that combines AI-enh
 
 ## 🔒 Security Architecture
 
-**Secure Processing Flow:**
-1. User uploads document in browser
-2. Document encrypted and sent to Claude API via secure Edge Function
-3. Claude analyzes document with enterprise-grade security
-4. Structured JSON returned, source document immediately deleted
-5. Client-side CSI analysis and market benchmarking
-6. Results displayed and exported, session data cleared
+Clerk sessions protect the workspace and every API handler. Editing, history, comparisons and exports run in the browser. History is encrypted separately for each signed-in account; clearing site data loses that history.
 
-**Security Guarantees:**
-- Documents encrypted during AI analysis, immediately deleted afterward
-- No permanent storage of financial documents or data
-- All processing happens through secure, encrypted channels
-- Session-based data handling with automatic cleanup
-- Enterprise-grade AI processing with zero data retention
+Document content is sent over TLS to our server and AI provider. Large files use an authenticated, private Vercel Blob store and are deleted after processing. Interrupted uploads expire automatically within roughly 24–48 hours. AI-provider retention follows its service policy; this app does not promise provider-side zero retention.
+
+See [Authentication and browser-first storage](docs/auth-and-storage.md) for environment setup, old-history import, and verification.
 
 ## 🚀 Deployment (Vercel)
 
@@ -275,12 +270,12 @@ src/
 - **Platform**: Vercel with Edge Functions for global distribution
 - **Performance**: <30 second analysis time, <5 second page loads
 - **Scalability**: Serverless architecture handles variable load
-- **Security**: Enterprise-grade with encrypted processing and zero data retention
+- **Security**: Clerk sessions, private temporary uploads, and encrypted browser-local history
 
 ### **Feature Flags (Growth Rails)**
 ```bash
 # MVP Configuration (all disabled initially)
-NEXT_PUBLIC_ENABLE_AUTH=false           # Clerk authentication
+# Clerk authentication is always enabled
 NEXT_PUBLIC_ENABLE_USAGE_LIMITS=false  # Analysis limits
 NEXT_PUBLIC_ENABLE_PAYMENTS=false      # Stripe billing
 NEXT_PUBLIC_ENABLE_TEAMS=false         # Team features
@@ -288,7 +283,7 @@ NEXT_PUBLIC_ENABLE_TEAMS=false         # Team features
 
 **Scaling Path**:
 - **Phase 1**: MVP validation with unlimited usage
-- **Phase 2**: Authentication and usage limits
+- **Phase 2**: Usage limits and billing
 - **Phase 3**: Payment processing and team features
 - **Phase 4**: Enterprise integrations and partnerships
 

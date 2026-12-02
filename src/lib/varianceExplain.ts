@@ -1,5 +1,7 @@
+import { browserStorage } from '@/lib/browser-storage';
 // src/lib/varianceExplain.ts
-import crypto from 'crypto';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 
 export type VarianceExplanation = {
   key: string;          // hash of {division, scopePath/item, selectedBids, datasetVersion}
@@ -28,13 +30,8 @@ function generateCacheKey(opts: {
     v: 'v1' // version for cache invalidation
   };
 
-  const key = crypto
-    .createHash('sha256')
-    .update(JSON.stringify(payload))
-    .digest('hex')
-    .substring(0, 16); // shorter key for logs
+  const key = bytesToHex(sha256(utf8ToBytes(JSON.stringify(payload)))).substring(0, 16);
 
-  console.log('🔑 Cache key generated:', key, 'for payload:', JSON.stringify(payload, null, 2));
   return key;
 }
 
@@ -43,14 +40,14 @@ function getCachedExplanation(key: string): VarianceExplanation | null {
   if (typeof window === 'undefined') return null;
 
   try {
-    const cached = localStorage.getItem(CACHE_KEY_PREFIX + key);
+    const cached = browserStorage.getItem(CACHE_KEY_PREFIX + key);
     if (!cached) return null;
 
     const parsedCache = JSON.parse(cached);
 
     // Check if expired
     if (Date.now() > parsedCache.expiry) {
-      localStorage.removeItem(CACHE_KEY_PREFIX + key);
+      browserStorage.removeItem(CACHE_KEY_PREFIX + key);
       return null;
     }
 
@@ -71,7 +68,7 @@ function setCachedExplanation(key: string, explanation: VarianceExplanation): vo
       expiry: Date.now() + CACHE_TTL_MS
     };
 
-    localStorage.setItem(CACHE_KEY_PREFIX + key, JSON.stringify(cacheEntry));
+    browserStorage.setItem(CACHE_KEY_PREFIX + key, JSON.stringify(cacheEntry));
     console.log(`💾 Cached variance explanation: ${key}`);
   } catch (error) {
     console.warn('Error writing to variance cache:', error);
@@ -247,10 +244,10 @@ export function getCacheStats(): {
   let size = 0;
 
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < browserStorage.length; i++) {
+      const key = browserStorage.key(i);
       if (key && key.startsWith(CACHE_KEY_PREFIX)) {
-        const cached = localStorage.getItem(key);
+        const cached = browserStorage.getItem(key);
         if (cached) {
           try {
             const parsedCache = JSON.parse(cached);
@@ -265,11 +262,11 @@ export function getCacheStats(): {
               size++;
             } else {
               // Clean up expired entries
-              localStorage.removeItem(key);
+              browserStorage.removeItem(key);
             }
           } catch {
             // Invalid cache entry, remove it
-            localStorage.removeItem(key);
+            browserStorage.removeItem(key);
           }
         }
       }

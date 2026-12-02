@@ -1,7 +1,10 @@
+import { authorizeRequest } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { RFPGenerationRequest } from '@/types/rfp';
 
 export async function POST(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   try {
     // Parse the request body
     const body: RFPGenerationRequest = await request.json();

@@ -1,9 +1,12 @@
+import { authorizeRequest } from '@/lib/auth';
 // src/app/api/variance/explain/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
 import { explainVariance } from '@/lib/varianceExplain';
 
 export async function POST(req: NextRequest) {
+  const userId = await authorizeRequest(req);
+  if (typeof userId !== 'string') return userId;
   try {
     const { rows, selectedBids, maxChars } = await req.json();
 
@@ -55,6 +58,8 @@ export async function POST(req: NextRequest) {
 
 // GET endpoint for cache statistics (useful for debugging)
 export async function GET() {
+  const userId = await authorizeRequest();
+  if (typeof userId !== 'string') return userId;
   try {
     const { getCacheStats } = await import('@/lib/varianceExplain');
     const stats = getCacheStats();

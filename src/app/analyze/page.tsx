@@ -1,5 +1,8 @@
 'use client';
 
+import { useAuth } from '@clerk/nextjs';
+import { prepareUpload } from '@/lib/prepare-upload';
+
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import DocumentUpload from '@/components/analysis/DocumentUpload';
@@ -19,6 +22,7 @@ import { ProcessedDocument } from '@/lib/document-processor';
 import { exportAnalysisToPDF, exportAnalysisToExcel } from '@/lib/analysis/exports';
 
 function AnalyzePageContent() {
+  const { userId } = useAuth();
   const searchParams = useSearchParams();
   const [isProcessing, setIsProcessing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
@@ -166,28 +170,13 @@ function AnalyzePageContent() {
   };
 
   const retryAnalysis = async () => {
-    if (!lastProcessedDoc) {
-      setError('No document to retry. Please upload a new document.');
-      return;
-    }
-
-    const { file, processedDoc } = lastProcessedDoc;
-    setIsProcessing(true);
-    setError(null);
-    
+    if (!lastProcessedDoc || !userId) return;
     try {
-      console.log('Retrying analysis for:', file.name, 'Type:', processedDoc.fileType);
-      
-      const result = await analyzeDocument(processedDoc);
-      setAnalysisResult(result);
-      
-      // Save analysis to localStorage for leveling database
-      const analysisId = saveAnalysis(result);
-      console.log('Analysis saved with ID:', analysisId);
+      setIsProcessing(true);
+      const processedDoc = await prepareUpload(lastProcessedDoc.file, userId);
+      await handleFileSelect(lastProcessedDoc.file, processedDoc);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analysis failed');
-      console.error('Analysis retry error:', err);
-    } finally {
+      setError(err instanceof Error ? err.message : 'Could not retry the upload.');
       setIsProcessing(false);
     }
   };

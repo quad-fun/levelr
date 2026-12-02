@@ -1,3 +1,4 @@
+import { browserStorage } from '@/lib/browser-storage';
 // src/lib/analysis/comparative-analyzer.ts
 
 import { AnalysisResult, ComparativeAnalysis } from '@/types/analysis';
@@ -252,14 +253,14 @@ function extractUniqueScopeItems(bidSummary: string, otherBids: AnalysisResult[]
 // Helper function to get stored analysis results by IDs
 export async function getBidAnalysesForComparison(bidIds: string[]): Promise<AnalysisResult[]> {
   // This would typically fetch from a database
-  // For now, we'll assume the analyses are stored in localStorage
+  // For now, we'll assume the analyses are stored in browserStorage
   // In a real implementation, this would be a database query
 
   const analyses: AnalysisResult[] = [];
 
   bidIds.forEach(bidId => {
     try {
-      const stored = localStorage.getItem(`analysis_${bidId}`);
+      const stored = browserStorage.getItem(`analysis_${bidId}`);
       if (stored) {
         const analysis = JSON.parse(stored) as AnalysisResult;
         analyses.push(analysis);

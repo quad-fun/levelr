@@ -1,3 +1,4 @@
+import { authorizeRequest } from '@/lib/auth';
 // src/app/api/leveling/compare/route.ts
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -5,12 +6,12 @@ import { compareDetailedBids } from '@/lib/analysis/comparative-analyzer';
 import { BidComparisonRequest, AnalysisResult } from '@/types/analysis';
 
 // Route configuration
-export const config = {
-  maxDuration: 300,
-  runtime: 'nodejs18.x'
-};
+export const maxDuration = 300;
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   try {
     // Parse the request body
     const body: BidComparisonRequest = await request.json();
@@ -133,6 +134,8 @@ async function getBidsFromStorage(bidIds: string[]): Promise<AnalysisResult[]> {
 
 // Alternative endpoint that accepts full analysis data in the request
 export async function PUT(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   try {
     const body = await request.json();
 

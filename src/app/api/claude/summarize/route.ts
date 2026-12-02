@@ -1,11 +1,10 @@
+import { authorizeRequest } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { AnalysisResult } from '@/types/analysis';
 
 // Route configuration for Vercel
-export const config = {
-  maxDuration: 60,
-  runtime: 'nodejs18.x'
-};
+export const maxDuration = 60;
+export const runtime = 'nodejs';
 
 interface SummarizeRequest {
   analysis: AnalysisResult;
@@ -33,6 +32,8 @@ const DEFAULT_SECTIONS = [
 ];
 
 export async function POST(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   const startTime = Date.now();
 
   try {
