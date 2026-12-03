@@ -9,7 +9,7 @@ export async function callClaude(context: AIContext, options: { operation: strin
   const model = process.env.CLAUDE_MODEL || DEFAULT_AI_MODEL;
   const key = process.env.CLAUDE_API_KEY;
   if (!key) throw new AnalysisServiceError('CONFIGURATION', 'AI analysis is not configured.', 503);
-  await reserveAIUsage(context.userId);
+  await reserveAIUsage(context.userId, options.operation);
   const id = randomUUID();
   const start = Date.now();
   const signal = AbortSignal.any([AbortSignal.timeout(90000), ...(context.signal ? [context.signal] : [])]);

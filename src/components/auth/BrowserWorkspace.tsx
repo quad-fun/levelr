@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useAuth, UserButton } from '@clerk/nextjs';
 import { useEffect, useRef, useState } from 'react';
 import { lockBrowserStorage, unlockBrowserStorage } from '@/lib/browser-storage';
@@ -33,5 +34,5 @@ export default function BrowserWorkspace({ children }: { children: React.ReactNo
   }, [isLoaded, userId]);
   if (error) return <main className="p-12 text-center"><h1 className="text-xl font-semibold">Your workspace could not be unlocked</h1><p className="mt-3">Your saved data has not been changed. Please reload and try again.</p><button className="mt-6 rounded bg-blue-600 px-4 py-2 text-white" onClick={() => window.location.reload()}>Try again</button></main>;
   if (!userId || unlockedFor !== userId) return <main className="p-12 text-center">Unlocking your workspace…</main>;
-  return <><div className="flex items-center justify-between border-b bg-white px-6 py-3"><span className="text-sm text-gray-600">History saved on this device · encrypted for your account</span><UserButton /></div><LegacyHistoryNotice /><div key={userId}>{children}</div></>;
+  return <><div className="flex items-center justify-between border-b bg-white px-6 py-3"><span className="text-sm text-gray-600">History saved on this device · encrypted for your account</span><div className="flex items-center gap-4"><Link href="/pricing" className="text-sm text-blue-700 underline">Plan & billing</Link><UserButton /></div></div><LegacyHistoryNotice /><div key={userId}>{children}</div></>;
 }

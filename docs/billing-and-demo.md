@@ -1,0 +1,49 @@
+# Public demo and Starter billing
+
+## Public pages
+
+`/` is the public introduction; `/demo` is an interactive, synthetic comparison. Visitors can select optional services, enter a common custom allowance, inspect sample quotations and download the real reviewed-workbook format. No documents are uploaded, no AI calls are made and no demo history is saved. The sample uses the same deterministic service pricing and workbook generator as the private workspace. `/pricing` displays one plan: Starter at $19 USD/month for 30 document extraction attempts per Stripe billing period. There are no automatic overage charges or rollover credits. Daily safety limits still apply.
+
+Public pages render independently of Clerk. The Clerk provider is limited to sign-in, sign-up and authenticated workspaces. Authentication and resource-level authorization remain enforced on private pages and APIs. Signed Stripe webhooks are independently verified and do not require a Clerk session.
+
+## Clerk production
+
+All six Clerk DNS records supplied by the operator were found in Vercel DNS on 3 December 2026:
+
+| Type | Host on levelr.app | Target |
+| --- | --- | --- |
+| CNAME | clerk | frontend-api.clerk.services |
+| CNAME | accounts | accounts.clerk.services |
+| CNAME | clkmail | mail.22ibjtfees88.clerk.services |
+| CNAME | clk._domainkey | dkim1.22ibjtfees88.clerk.services |
+| CNAME | clk2._domainkey | dkim2.22ibjtfees88.clerk.services |
+| TXT | _dmarc | v=DMARC1; p=none; |
+
+The Frontend API answered successfully over HTTPS. Leave the existing app routing and Google mail records in place. Clerk must show production deployment/certificates ready; production keys must be set in Vercel Production and applied by a new deployment. Enable the desired production sign-up methods so the new `/sign-up` page can register visitors. Production Google/Microsoft login needs the provider's own OAuth credentials. New development users are not production users.
+
+## Stripe setup
+
+Paid checkout remains **off** until `BILLING_ENABLED=true` is explicitly configured. Existing pilot access continues while billing is off. Do not enable payments until the Stripe sandbox flow has passed. The older `NEXT_PUBLIC_ENABLE_PAYMENTS` flag is for unused legacy UI and does not control this integration.
+
+1. In a sandbox, provide `STRIPE_SECRET_KEY` in an ignored environment file. Run `node --env-file=.env.local --import tsx scripts/setup-stripe.mts`. The script idempotently creates/reuses the Levelr Starter product and a $19/month USD price with lookup key `levelr_starter_monthly_v1`. It prints only non-secret product and price IDs. It refuses to modify the live catalog without `--live`.
+2. Set `STRIPE_PRICE_ID` to the returned price. The server validates amount, currency, active state and monthly interval before Checkout, so an old $299 price cannot be charged accidentally.
+3. Set `APP_URL` to the canonical deployment URL. Checkout and portal redirects come from this server setting, never an untrusted request origin or client-supplied URL.
+4. Configure the Stripe customer portal: payment method updates, invoice history and cancellation at period end. Keep plan switching disabled for this single-plan catalog.
+5. Create a webhook for `/api/stripe/webhook` and set `STRIPE_WEBHOOK_SECRET`. Select `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `customer.subscription.created`, `.updated`, `.deleted`. Use Stripe's endpoint API-version default compatible with the installed SDK. Webhook payloads are size-limited, signature-verified raw bytes; replayed/out-of-order notifications fetch current Stripe state. Only the server-controlled customer/user association is synchronized, not a client-writable entitlement flag.
+6. Configure tax settings appropriate to the business. `STRIPE_AUTOMATIC_TAX=true` enables Stripe Tax only after its registrations/settings have been configured. Prices are exclusive of applicable tax; collect billing address and tax ID in Checkout.
+7. On a non-production staging deployment using development Clerk and Stripe sandbox keys, set `BILLING_ENABLED=true`. Test successful payment, duplicate checkout, failed payment, portal cancellation, access through period end, renewal, monthly quota, invalid webhook signatures and saved-history access after cancellation. Reconcile invoices and fees in Stripe. No live payment is required for this test.
+8. Create/reuse the live catalog using the live key and `--live`, configure the live price/webhook values in Vercel Production, and then enable `BILLING_ENABLED=true` and redeploy. Production refuses Stripe test keys.
+
+## Account and usage model
+
+Stripe customer ownership is stored in Clerk **private metadata**, separately for live and test mode; email or customer IDs supplied by a browser are never trusted. Customer creation and Checkout use Stripe idempotency keys, open sessions are reused, and an existing subscription directs the user toward billing management. The Checkout return URL alone never grants access.
+
+AI/upload authorization reads current Stripe subscription state and requires the configured Starter price, an active single-seat subscription, no paused collection and a current paid period. Past-due, unpaid, incomplete, canceled and expired subscriptions do not authorize new AI work. Cancellation scheduled at period end retains access until that point. Reviews, saved history, local comparisons and exports remain available without a subscription.
+
+Monthly extraction attempts use conditional private Blob counters keyed by HMAC account identifier plus billing-period start, with 45-day expiry so counters do not disappear during a monthly period. Concurrent requests cannot exceed 30. The counter resets for a new paid period. Failed attempts and manual retries count; this is disclosed on the pricing page. RFP/variance calls remain protected by the subscription and daily safety limits; the 30-document allowance applies to extraction operations only. No documents or card details are stored in billing metadata.
+
+## Verification and limits
+
+Automated tests cover subscription statuses/price/period, accidental incorrect pricing, concurrent monthly reservations, signed/tampered/stale webhook payloads, and sample option totals/source evidence. Browser QA checks the public sample and exported workbook. A connected Stripe sandbox is required to verify actual Checkout, webhook delivery, portal behavior and invoice lifecycle. Do not describe those live integration checks as complete until performed.
+
+Verified in this change: 35 automated tests, TypeScript, lint and a production build; development Clerk sign-in and encrypted workspace unlock after moving the provider; public registration form; browser demo option/custom-price/source interactions; actual browser-downloaded Excel totals of 43,300 and 44,300; and a local production-mode HTTP check with synthetic Stripe fixtures (public pages 200, private billing fails closed under development Clerk keys, unsigned/tampered webhooks 400, correctly signed no-op webhook 200). No real Stripe subscription or payment was created in these checks.

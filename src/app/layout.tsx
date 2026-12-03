@@ -1,4 +1,3 @@
-import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -14,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Levelr - Construction Bid Analysis Platform",
-  description: "Secure construction bid analysis platform with CSI division benchmarking and market variance analysis",
+  title: "Levelr | Compare bids with evidence",
+  description: "Review construction, design and trade proposals with source quotations, optional services and clear Excel comparisons.",
 };
 
 export default function RootLayout({
@@ -24,7 +23,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider signInUrl="/sign-in" signInFallbackRedirectUrl="/analyze" afterSignOutUrl="/sign-in">
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
@@ -32,6 +30,5 @@ export default function RootLayout({
         {children}
       </body>
     </html>
-    </ClerkProvider>
   );
 }
