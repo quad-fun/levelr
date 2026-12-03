@@ -47,3 +47,21 @@ test('public sample uses real pricing logic: options reverse price order and pre
   assert.match(bids[1].trust!.extraction.line_items[1].source.quote, /6,500/);
   assert.equal(bids[0].total_amount, 40000);
 });
+
+test('invoice event resolution supports both existing Clover snapshots and current SDK parents',async()=>{
+  const {invoiceSubscription}=await import('../src/lib/billing/events');
+  assert.equal(invoiceSubscription({subscription:'sub_legacy'} as unknown as Stripe.Invoice),'sub_legacy');
+  assert.equal(invoiceSubscription({parent:{subscription_details:{subscription:{id:'sub_current'}}}} as unknown as Stripe.Invoice),'sub_current');
+  assert.equal(invoiceSubscription({} as Stripe.Invoice),null);
+});
+test('unpaid checkout notifications do not grant or synchronize access',async()=>{
+  const {resolveEventSubscriptions}=await import('../src/lib/billing/events');
+  const event={type:'checkout.session.completed',data:{object:{subscription:'sub_test',payment_status:'unpaid'}}} as Stripe.Event;
+  assert.deepEqual(await resolveEventSubscriptions({} as Stripe,event),[]);
+});
+test('refund notifications resolve through charge, invoice payment and invoice subscription',async()=>{
+  const {resolveEventSubscriptions}=await import('../src/lib/billing/events');
+  const stripe={charges:{retrieve:async(id:string)=>{assert.equal(id,'ch_test');return{payment_intent:'pi_test'};}},invoicePayments:{list:async(params:{payment:{payment_intent:string}})=>{assert.equal(params.payment.payment_intent,'pi_test');return{data:[{invoice:'in_test'},{invoice:'in_test'}]};}},invoices:{retrieve:async()=>({parent:{subscription_details:{subscription:'sub_test'}}})}} as unknown as Stripe;
+  const event={type:'charge.refunded',data:{object:{id:'ch_test'}}} as Stripe.Event;
+  assert.deepEqual(await resolveEventSubscriptions(stripe,event),['sub_test']);
+});
