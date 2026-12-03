@@ -61,3 +61,13 @@ test('reviewed line-item corrections recompute sums without altering the source 
   assert.equal(reviewed.trust!.extraction.line_items[0].amount, 100);
   assert.equal(reviewed.trust!.reviewedItems![0].amount, 120);
 });
+
+test('review findings retain exact evidence; fabricated quotations are flagged',()=>{
+  const value={...raw(),review_flags:[{title:'Permit price unclear',level:'Clarify',observation:'Permit assistance is not priced.',question:'What is the permit assistance price?',source:{...source,quote:'Permits: not priced'}}]};
+  const result=normalize(value);
+  assert.equal(result.trust!.extraction.review_flags[0].source.quote,'Permits: not priced');
+  assert.equal(result.total_amount,150);
+  assert.ok(result.trust!.issues.some(issue=>issue.includes('Permit price unclear')));
+  value.review_flags[0].source.quote='This quotation is invented';
+  assert.ok(normalize(value).trust!.issues.some(issue=>issue.includes('could not be matched')));
+});

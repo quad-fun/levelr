@@ -54,11 +54,11 @@ try {
     assert.ok(options.some(item => item.amount === null && /replacement|alternate/i.test(item.description)));
     assert.equal(analysis.trust!.difference, 0);
     assert.ok(extracted.exclusions.some(item => /exterior/i.test(item.text)));
-    const sources = [...extracted.line_items.map(item => item.source), ...extracted.exclusions.map(item => item.source), extracted.total_source!];
+    const sources = [...extracted.review_flags.map(flag=>flag.source), ...extracted.line_items.map(item => item.source), ...extracted.exclusions.map(item => item.source), extracted.total_source!];
     assert.ok(sources.every(source => source && sourceMatches(source, text)), 'A quote did not match the human-authored fixture.');
     if (fixture.fileType === 'pdf') assert.ok(sources.every(source => source.page === 1), 'PDF page references must match page 1.');
     if (fixture.fileType === 'excel') assert.ok(sources.every(source => source.sheet === 'Bid' && /^A\d+$/.test(source.cell ?? '')), 'Spreadsheet evidence must reference actual sheet/cells.');
-    const result = { format: fixture.fileType, passed: true, totalExact: true, pricedItemsExact: true, exclusionsFound: true, sourceQuotesMatched: sources.length, locationsChecked: fixture.fileType !== 'text', durationMs: Date.now()-start };
+    const result = { format: fixture.fileType, passed: true, totalExact: true, pricedItemsExact: true, exclusionsFound: true, sourceQuotesMatched: sources.length, reviewFlags: extracted.review_flags.length, locationsChecked: fixture.fileType !== 'text', durationMs: Date.now()-start };
     results.push(result); console.log(JSON.stringify(result));
   }
   await writeFile('/private/tmp/levelr-options-evaluation-report.json', JSON.stringify({ evaluatedAt: new Date().toISOString(), model, corpus: 'Three synthetic optional-service fixtures: additions, credits, unpriced services and replacement totals in text, PDF and Excel. Not a customer-document benchmark.', results }, null, 2));

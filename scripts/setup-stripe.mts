@@ -10,7 +10,7 @@ const prices = await stripe.prices.list({ lookup_keys: [STARTER_PLAN.lookupKey],
 let price = prices.data[0];
 if (price && !validPrice(price)) throw new Error('Existing lookup key has different pricing. Review it in Stripe before continuing.');
 if (!price) {
-  const product = await stripe.products.create({ name: 'Levelr Starter', description: '30 bid extraction attempts per monthly billing period. Unlimited local comparisons and exports of saved bids.', metadata: { app: 'levelr', plan: 'starter' } }, { idempotencyKey: 'levelr-starter-product-v1' });
-  price = await stripe.prices.create({ product: product.id, currency: 'usd', unit_amount: STARTER_PLAN.monthlyPrice * 100, recurring: { interval: 'month' }, tax_behavior: 'exclusive', lookup_key: STARTER_PLAN.lookupKey }, { idempotencyKey: 'levelr-starter-monthly-price-v1' });
+  const product = await stripe.products.create({ name: 'Levelr Starter', description: `${STARTER_PLAN.extractions} bid extraction attempts per monthly billing period. Unlimited local comparisons and exports of saved bids.`, metadata: { app: 'levelr', plan: 'starter', included_extractions: String(STARTER_PLAN.extractions) } }, { idempotencyKey: 'levelr-starter-10-product-v2' });
+  price = await stripe.prices.create({ product: product.id, currency: 'usd', unit_amount: STARTER_PLAN.monthlyPrice * 100, recurring: { interval: 'month' }, tax_behavior: 'exclusive', metadata: { included_extractions: String(STARTER_PLAN.extractions) }, lookup_key: STARTER_PLAN.lookupKey }, { idempotencyKey: 'levelr-starter-10-monthly-price-v2' });
 }
 console.log(JSON.stringify({ mode: price.livemode ? 'live' : 'sandbox', productId: price.product, STRIPE_PRICE_ID: price.id, monthlyUSD: STARTER_PLAN.monthlyPrice, includedExtractions: STARTER_PLAN.extractions }));
