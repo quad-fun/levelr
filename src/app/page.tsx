@@ -1,10 +1,20 @@
 import Link from 'next/link';
 import MarketingShell from '@/components/marketing/MarketingShell';
-import InteractiveDemo from '@/components/marketing/InteractiveDemo';
+import DetailedDemo from '@/components/marketing/DetailedDemo';
 import { STARTER_PLAN } from '@/lib/billing/plan';
 export default function HomePage() {
   return <MarketingShell><main>
-    <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-14 pb-16 md:px-10 md:pt-20 lg:grid-cols-[.9fr_1.1fr] lg:gap-16 lg:pb-24"><div><p className="text-sm font-semibold uppercase tracking-[.15em] text-blue-700">Bid review, with the evidence</p><h1 className="mt-5 max-w-xl text-5xl leading-[1.06] font-semibold tracking-[-.045em] md:text-6xl">See what each bid<br className="hidden lg:block" /> really includes.</h1><p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">Turn proposals into a clear comparison. Check the source, add optional services, and see the price you’re actually comparing.</p><div className="mt-8 flex flex-wrap gap-3"><Link href="/demo" className="rounded-lg bg-blue-700 px-6 py-3.5 font-semibold text-white hover:bg-blue-800">Try the interactive demo</Link><Link href="/sign-up" className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 font-semibold hover:bg-slate-50">Create your workspace</Link></div><p className="mt-4 text-sm text-slate-500">Free sample. No account or credit card needed.</p><div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-6 text-sm font-medium text-slate-600"><span>Construction</span><span>Design services</span><span>Trade proposals</span></div></div><div><InteractiveDemo compact /><p className="mt-4 text-center text-xs text-slate-500">Try the checkbox. A cheaper base bid can carry a more expensive option.</p></div></section>
+    <section className="mx-auto max-w-7xl px-5 pt-12 pb-9 md:px-10 md:pt-16">
+      <p className="text-sm font-semibold uppercase tracking-[.15em] text-blue-700">Bid review, with the evidence</p>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-3xl"><h1 className="text-4xl leading-[1.08] font-semibold tracking-[-.045em] md:text-5xl">See what each bid really includes.</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Compare fees by AIA phase or trade scope. Check the source, explore review flags and add optional services to see the price you’re actually comparing.</p></div>
+        <div><Link href="/sign-up" className="inline-block rounded-lg bg-blue-700 px-6 py-3.5 font-semibold text-white hover:bg-blue-800">Create your workspace</Link><p className="mt-3 text-sm text-slate-500">Try the full comparison below. No account needed.</p></div>
+      </div>
+    </section>
+    <section aria-label="Try the full bid comparison" className="mx-auto max-w-7xl px-5 pb-16 md:px-10">
+      <DetailedDemo />
+      <p className="mt-4 text-sm leading-6 text-slate-500">All sample firms, proposals, findings and prices are synthetic. This interactive comparison uses the same component as the app, runs in your browser and makes no AI calls.</p>
+    </section>
     <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-7xl px-5 py-16 md:px-10"><div className="flex flex-wrap items-end justify-between gap-5"><h2 className="max-w-lg text-3xl leading-tight font-semibold tracking-tight">Less copying into spreadsheets.<br />More time asking the right questions.</h2><p className="max-w-sm text-base leading-7 text-slate-600">A focused workflow from the first proposal to a comparison you can share.</p></div><div className="mt-10 grid gap-8 md:grid-cols-3">{[
       ['Extract the stated facts', 'Upload PDF, Excel, image or text bids. Keep prices, optional services and exclusions linked to quotations from the document.'],
       ['Review and adjust', 'Check the original before comparing. Select priced options, add custom services and keep the base price visible.'],
