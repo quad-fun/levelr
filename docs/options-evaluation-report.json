@@ -1,0 +1,37 @@
+{
+  "evaluatedAt": "2026-12-03T09:23:27.830Z",
+  "model": "claude-sonnet-4-6",
+  "corpus": "Three synthetic optional-service fixtures: additions, credits, unpriced services and replacement totals in text, PDF and Excel. Not a customer-document benchmark.",
+  "results": [
+    {
+      "format": "text",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 10,
+      "locationsChecked": false,
+      "durationMs": 15902
+    },
+    {
+      "format": "pdf",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 10,
+      "locationsChecked": true,
+      "durationMs": 22064
+    },
+    {
+      "format": "excel",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 10,
+      "locationsChecked": true,
+      "durationMs": 27956
+    }
+  ]
+}
