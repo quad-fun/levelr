@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const existing = open.data.find(session => session.metadata?.clerk_user_id === userId && session.metadata?.price_id === price.id && session.url);
     if (existing) return NextResponse.json({ url: existing.url }, { headers: { 'Cache-Control': 'no-store' } });
     const session = await stripe.checkout.sessions.create({
-      customer: customerId!, client_reference_id: userId, line_items: [{ price: price.id, quantity: 1 }], mode: 'subscription',
+      customer: customerId!, client_reference_id: userId, line_items: [{ price: price.id, quantity: 1 }], mode: 'subscription', integration_identifier: 'levelr_starter_jcrqktva',
       success_url: `${billingOrigin()}/analyze?checkout=success`, cancel_url: `${billingOrigin()}/pricing?checkout=cancelled`,
       billing_address_collection: 'required', tax_id_collection: { enabled: true },
       customer_update: { address: 'auto', name: 'auto' },
