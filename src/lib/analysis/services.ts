@@ -15,7 +15,7 @@ export function serviceRows(bid: AnalysisResult) {
     if (!item || item.is_subtotal || item.included_in_total !== 'no' || item.amount === null) throw new Error('Selected options need a confirmed price and must be excluded from the base total.');
   }
   return [
-    ...items.flatMap((item, index) => item.included_in_total === 'no' && !item.is_subtotal ? [{ description: item.description, amount: item.amount, selected: services.selectedOptions.includes(index), kind: 'Bid option' as const, source: item.source, index }] : []),
+    ...items.flatMap((item, index) => item.included_in_total === 'no' && !item.is_subtotal ? [{ description: item.description, amount: item.amount === null ? null : cents(item.amount) / 100, selected: services.selectedOptions.includes(index), kind: 'Bid option' as const, source: item.source, index }] : []),
     ...services.custom.map(item => ({ ...item, amount: item.amount === null ? null : cents(item.amount) / 100, kind: 'Custom service' as const, source: null, index: null })),
   ];
 }
@@ -29,7 +29,7 @@ export function bidPricing(bid: AnalysisResult) {
   const options = sum('Bid option'); const custom = sum('Custom service');
   const adjusted = cents(bid.total_amount) + options + custom;
   if (!Number.isSafeInteger(adjusted) || adjusted < 0) throw new Error('Adjusted total must be a valid nonnegative amount.');
-  return { base: bid.total_amount, options: options / 100, custom: custom / 100, adjusted: adjusted / 100 };
+  return { base: cents(bid.total_amount) / 100, options: options / 100, custom: custom / 100, adjusted: adjusted / 100 };
 }
 export function applyServices(bid: AnalysisResult, services: Services): AnalysisResult {
   if (!bid.trust) throw new Error('Review the bid before adding services.');

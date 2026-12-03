@@ -37,3 +37,12 @@ test('Excel single analysis and comparison preserve money, evidence and cached f
     assert.ok(reopened.getWorksheet('Services')!.getCell('C8').value === 'Owner-provided testing');
   }
 });
+
+test('fractional cents are rounded consistently before workbook and comparison sums', async () => {
+  const value = bid(); value.total_amount = 100.005; value.trust!.reviewedItems![1].amount = 20.255;
+  const adjusted = applyServices(value, { selectedOptions: [1], custom: [] });
+  assert.deepEqual(bidPricing(adjusted), { base: 100.01, options: 20.26, custom: 0, adjusted: 120.27 });
+  const book = await buildReviewedWorkbook([adjusted], 'Rounding check');
+  assert.equal(book.getWorksheet('Summary')!.getCell('B5').value, 100.01);
+  assert.equal(book.getWorksheet('Services')!.getCell('D5').value, 20.26);
+});
