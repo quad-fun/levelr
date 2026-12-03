@@ -1,3 +1,4 @@
+import { isReviewed } from '@/lib/analysis/extraction';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -24,6 +25,7 @@ import { getCachedVarianceExplanation } from '../../varianceExplain';
 import { SavedAnalysis } from '@/lib/storage';
 
 export function exportTradeAnalysisToPDF(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -194,6 +196,7 @@ export function exportTradeAnalysisToPDF(analysis: AnalysisResult): void {
 }
 
 export function exportTradeAnalysisToExcel(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   // Create workbook
   const wb = XLSX.utils.book_new();
 
@@ -331,12 +334,7 @@ async function addTradeVarianceExplanationSheet(wb: XLSX.WorkBook, bids: SavedAn
           const cached = await getCachedVarianceExplanation(rows, selectedBids);
 
           if (cached) {
-            // Calculate confidence based on variance magnitude and explanation length
-            let confidence = 'High';
-            const variancePct = rows[0].variancePct;
-            if (variancePct < 10) confidence = 'Medium'; // Trade systems typically have wider acceptable variance
-            if (variancePct < 5) confidence = 'Low';
-            if (cached.short.includes('Unable to') || cached.model === 'fallback') confidence = 'Low';
+            const confidence = 'Unverified AI interpretation';
 
             explanations.push({
               scope: systemName, // Use clean system name only

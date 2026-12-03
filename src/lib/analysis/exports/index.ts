@@ -1,3 +1,4 @@
+import { isReviewed } from '@/lib/analysis/extraction';
 // Export router for discipline-specific analysis exports
 import { AnalysisResult } from '@/types/analysis';
 import { SavedAnalysis } from '@/lib/storage';
@@ -27,6 +28,7 @@ interface JsPDFWithAutoTable extends jsPDF {
  * Detects discipline automatically based on analysis content
  */
 export function exportAnalysisToPDF(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   const discipline = detectAnalysisDiscipline(analysis);
 
   switch (discipline) {
@@ -47,6 +49,7 @@ export function exportAnalysisToPDF(analysis: AnalysisResult): void {
  * Detects discipline automatically based on analysis content
  */
 export function exportAnalysisToExcel(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   const discipline = detectAnalysisDiscipline(analysis);
 
   switch (discipline) {
@@ -66,6 +69,7 @@ export function exportAnalysisToExcel(analysis: AnalysisResult): void {
  * Main bid leveling export functions with discipline detection
  */
 export function exportBidLevelingToPDF(selectedAnalyses: SavedAnalysis[], activeDiscipline?: 'construction' | 'design' | 'trade'): void {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   // Determine discipline from active discipline or detect from first analysis
   const discipline = activeDiscipline || (selectedAnalyses.length > 0 ? detectAnalysisDiscipline(selectedAnalyses[0].result) : 'construction');
 
@@ -81,6 +85,7 @@ export function exportBidLevelingToPDF(selectedAnalyses: SavedAnalysis[], active
 }
 
 export function exportBidLevelingToExcel(selectedAnalyses: SavedAnalysis[], activeDiscipline?: 'construction' | 'design' | 'trade'): void {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   // Determine discipline from active discipline or detect from first analysis
   const discipline = activeDiscipline || (selectedAnalyses.length > 0 ? detectAnalysisDiscipline(selectedAnalyses[0].result) : 'construction');
 
@@ -156,6 +161,7 @@ export {
  * Enhanced bid variance analysis using detailed summaries
  */
 export function exportBidVarianceAnalysisToPDF(selectedAnalyses: SavedAnalysis[]): void {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   if (selectedAnalyses.length < 2) {
     console.warn('Need at least 2 analyses for variance analysis');
     return;
@@ -288,6 +294,7 @@ function calculateBidVariances(analyses: SavedAnalysis[]) {
 
 // Design bid leveling exports
 export function exportDesignBidLevelingToPDF(selectedAnalyses: SavedAnalysis[]): void {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   const doc = new jsPDF();
   let currentY = 20;
 
@@ -398,6 +405,7 @@ export function exportDesignBidLevelingToPDF(selectedAnalyses: SavedAnalysis[]):
 }
 
 export async function exportDesignBidLevelingToExcel(selectedAnalyses: SavedAnalysis[]): Promise<void> {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   const wb = XLSX.utils.book_new();
 
   // Sort bids by total amount for consistent ranking
@@ -787,11 +795,13 @@ export {
 
 // Trade bid leveling exports (enhanced with trade-specific variance explanations)
 export function exportTradeBidLevelingToPDF(selectedAnalyses: SavedAnalysis[]): void {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   console.log('Trade bid leveling PDF export using construction format with trade-specific analysis');
   return exportConstructionBidLevelingToPDF(selectedAnalyses);
 }
 
 export async function exportTradeBidLevelingToExcel(selectedAnalyses: SavedAnalysis[]): Promise<void> {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   console.log('Trade bid leveling Excel export with trade-specific variance explanations');
 
   // Start with construction format but add trade-specific variance explanations

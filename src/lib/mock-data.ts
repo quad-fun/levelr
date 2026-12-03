@@ -1,3 +1,4 @@
+import { browserStorage } from '@/lib/browser-storage';
 // src/lib/mock-data.ts
 
 import { ProjectEcosystem, ProjectDiscipline, ProjectBid } from '@/types/project';
@@ -552,27 +553,27 @@ export function clearMockData(): void {
   try {
     // Clear project data
     const projectKeys: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < browserStorage.length; i++) {
+      const key = browserStorage.key(i);
       if (key && key.startsWith('project_')) {
         projectKeys.push(key);
       }
     }
-    projectKeys.forEach(key => localStorage.removeItem(key));
+    projectKeys.forEach(key => browserStorage.removeItem(key));
 
     // Clear RFP data
     const rfpKeys: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < browserStorage.length; i++) {
+      const key = browserStorage.key(i);
       if (key && key.startsWith('rfp_')) {
         rfpKeys.push(key);
       }
     }
-    rfpKeys.forEach(key => localStorage.removeItem(key));
+    rfpKeys.forEach(key => browserStorage.removeItem(key));
 
     // Clear indexes
-    localStorage.removeItem('project_index');
-    localStorage.removeItem('rfp_index');
+    browserStorage.removeItem('project_index');
+    browserStorage.removeItem('rfp_index');
 
     console.log(`Cleared ${projectKeys.length} projects and ${rfpKeys.length} RFPs from storage`);
   } catch (error) {
@@ -581,7 +582,7 @@ export function clearMockData(): void {
 }
 
 export function isMockDataEnabled(): boolean {
-  return localStorage.getItem('mock_data_enabled') === 'true';
+  return browserStorage.getItem('mock_data_enabled') === 'true';
 }
 
 function generateMockBids(mockProject: Partial<ProjectEcosystem>): ProjectBid[] {
@@ -661,7 +662,7 @@ function generateMockBids(mockProject: Partial<ProjectEcosystem>): ProjectBid[] 
 
 export function toggleMockData(): boolean {
   const isEnabled = !isMockDataEnabled();
-  localStorage.setItem('mock_data_enabled', isEnabled.toString());
+  browserStorage.setItem('mock_data_enabled', isEnabled.toString());
 
   if (isEnabled) {
     loadMockData();

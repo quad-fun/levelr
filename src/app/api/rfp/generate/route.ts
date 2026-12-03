@@ -1,10 +1,16 @@
+import { readRequestJson } from '@/lib/request-json';
+import { callClaude } from '@/lib/ai/client';
+import { AnalysisServiceError } from '@/lib/ai/errors';
+import { authorizeRequest } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { RFPGenerationRequest } from '@/types/rfp';
 
 export async function POST(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   try {
     // Parse the request body
-    const body: RFPGenerationRequest = await request.json();
+    const body: RFPGenerationRequest = await readRequestJson<RFPGenerationRequest>(request);
     const { discipline, projectType, estimatedValue, scopeSections, sectionType, context } = body;
 
     // Check API key
@@ -32,36 +38,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Make request to Claude API
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.CLAUDE_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{
-          role: 'user',
-          content: prompt
-        }]
-      })
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Claude API error:', response.status, errorText);
-      throw new Error(`Claude API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data.content?.[0];
-    
-    if (!content || content.type !== 'text') {
-      throw new Error('Unexpected response format from Claude API');
-    }
+    const response = await callClaude({ userId, signal: request.signal }, { operation: 'rfp_draft', content: prompt, maxTokens: 1800 });
+    const content = { text: response.text };
 
     return NextResponse.json({ 
       content: content.text,
@@ -69,7 +47,7 @@ export async function POST(request: NextRequest) {
     });
     
   } catch (error) {
-    console.error('RFP generation error:', error);
+    if (error instanceof AnalysisServiceError) return NextResponse.json({ error: error.message }, { status: error.status, headers: error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : {} });
     
     if (error instanceof Error) {
       if (error.message.includes('rate limit')) {

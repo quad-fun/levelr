@@ -22,11 +22,11 @@ export default function AnalysisHistory() {
     loadAnalyses();
   }, []);
 
-  const loadAnalyses = () => {
+  function loadAnalyses() {
     const savedAnalyses = getAllAnalyses();
     setAnalyses(savedAnalyses);
     setMarketIntel(getMarketIntelligence());
-  };
+  }
 
   const handleDelete = (id: string) => {
     if (confirm('Are you sure you want to delete this analysis?')) {

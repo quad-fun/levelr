@@ -67,28 +67,8 @@ async function processExcelFile(file: File): Promise<ProcessedDocument> {
     
     reader.onload = (e) => {
       try {
-        const data = new Uint8Array(e.target?.result as ArrayBuffer);
-        const workbook = XLSX.read(data, { type: 'array' });
-        
-        let extractedText = `Excel File: ${file.name}\n\n`;
-        
-        // Process all worksheets
-        workbook.SheetNames.forEach((sheetName, index) => {
-          const worksheet = workbook.Sheets[sheetName];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false });
-          
-          extractedText += `=== Sheet ${index + 1}: ${sheetName} ===\n`;
-          
-          // Convert to readable format
-          jsonData.forEach((row: unknown) => {
-            if (Array.isArray(row) && row.some(cell => cell !== undefined && cell !== '')) {
-              extractedText += row.join('\t') + '\n';
-            }
-          });
-          
-          extractedText += '\n';
-        });
-        
+        const extractedText = spreadsheetToText(new Uint8Array(e.target?.result as ArrayBuffer));
+
         console.log('Excel extraction successful, content length:', extractedText.length);
         
         resolve({
@@ -159,4 +139,8 @@ async function processTextFile(file: File): Promise<ProcessedDocument> {
     
     reader.readAsText(file);
   });
+}
+export function spreadsheetToText(data: Uint8Array): string {
+  const workbook = XLSX.read(data, { type: 'array' });
+  return workbook.SheetNames.map(name => `=== Sheet: ${name} ===\n${Object.keys(workbook.Sheets[name]).filter(cell => !cell.startsWith('!')).map(cell => `${cell}=${XLSX.utils.format_cell(workbook.Sheets[name][cell])}`).join('\n')}`).join('\n\n');
 }

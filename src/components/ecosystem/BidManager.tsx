@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { SavedProject, ProjectBid } from '@/types/project';
 import { updateProjectBidStatus, addProjectBid, getAllAnalyses, updateProject } from '@/lib/storage';
 import type { SavedAnalysis } from '@/lib/storage';
@@ -20,6 +21,7 @@ interface BidManagerProps {
 }
 
 export default function BidManager({ project, onUpdate }: BidManagerProps) {
+  const router = useRouter();
   const [selectedBid, setSelectedBid] = useState<ProjectBid | null>(null);
   const [showAddBid, setShowAddBid] = useState(false);
   const [showAnalyzedBids, setShowAnalyzedBids] = useState(false);
@@ -199,7 +201,7 @@ export default function BidManager({ project, onUpdate }: BidManagerProps) {
     });
 
     // Navigate to analyze page with context
-    window.location.href = `/analyze?${params.toString()}`;
+    router.push(`/analyze?${params.toString()}`);
   };
 
   // Import analyzed bid into project

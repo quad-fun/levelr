@@ -91,3 +91,6 @@ pids
 
 # Yarn Integrity file
 .yarn-integrity
+# Safe setup template is intentionally versioned.
+!.env.example
+.env*.local

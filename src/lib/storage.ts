@@ -1,4 +1,4 @@
-import CryptoJS from 'crypto-js';
+import { browserStorage, updateBrowserRecords } from '@/lib/browser-storage';
 import { UsageData, AnalysisResult, MarketVariance, RiskAssessment } from '@/types/analysis';
 import { RFPProject, SavedRFP } from '@/types/rfp';
 import {
@@ -13,43 +13,19 @@ import {
   BudgetAllocation
 } from '@/types/project';
 
-// MVP: Simple localStorage utilities with optional encryption
-export function secureStore(key: string, data: unknown, userSecret?: string): void {
-  try {
-    const jsonData = JSON.stringify(data);
-    
-    if (userSecret) {
-      const encrypted = CryptoJS.AES.encrypt(jsonData, userSecret).toString();
-      localStorage.setItem(key, encrypted);
-    } else {
-      localStorage.setItem(key, jsonData);
-    }
-  } catch (error) {
-    console.error('Error storing data:', error);
-  }
+// Saved records are encrypted by the account-scoped browser storage adapter.
+export function secureStore(key: string, data: unknown): void {
+  browserStorage.setItem(key, JSON.stringify(data));
 }
-
-export function secureRetrieve(key: string, userSecret?: string): unknown {
-  try {
-    const stored = localStorage.getItem(key);
-    if (!stored) return null;
-    
-    if (userSecret) {
-      const decrypted = CryptoJS.AES.decrypt(stored, userSecret).toString(CryptoJS.enc.Utf8);
-      return JSON.parse(decrypted);
-    } else {
-      return JSON.parse(stored);
-    }
-  } catch (error) {
-    console.error('Error retrieving data:', error);
-    return null;
-  }
+export function secureRetrieve(key: string): unknown {
+  const stored = browserStorage.getItem(key);
+  return stored ? JSON.parse(stored) : null;
 }
 
 export function clearSecureStorage(keys: string[]): void {
   keys.forEach(key => {
     try {
-      localStorage.removeItem(key);
+      browserStorage.removeItem(key);
     } catch (error) {
       console.error(`Error clearing ${key}:`, error);
     }
@@ -182,21 +158,15 @@ export function saveAnalysis(
   };
   
   // Save individual analysis
-  secureStore(`analysis_${id}`, savedAnalysis);
+  // Commit the record and history index together below.
   
   // Update analysis index
   const analyses = getSavedAnalyses();
   const updatedIndex = [...analyses, id];
   
-  // Keep only last 50 analyses for performance
-  if (updatedIndex.length > 50) {
-    const oldAnalysisId = updatedIndex.shift();
-    if (oldAnalysisId) {
-      localStorage.removeItem(`analysis_${oldAnalysisId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
   
-  secureStore('analysis_index', updatedIndex);
+  updateBrowserRecords({ [`analysis_${id}`]: JSON.stringify(savedAnalysis), analysis_index: JSON.stringify(updatedIndex) });
   
   // Track usage
   trackAnalysis();
@@ -223,15 +193,15 @@ export function getAllAnalyses(): SavedAnalysis[] {
 }
 
 export function deleteAnalysis(id: string): void {
-  localStorage.removeItem(`analysis_${id}`);
+  browserStorage.removeItem(`analysis_${id}`);
   const analyses = getSavedAnalyses().filter(analysisId => analysisId !== id);
   secureStore('analysis_index', analyses);
 }
 
 export function clearAllAnalyses(): void {
   const analyses = getSavedAnalyses();
-  analyses.forEach(id => localStorage.removeItem(`analysis_${id}`));
-  localStorage.removeItem('analysis_index');
+  analyses.forEach(id => browserStorage.removeItem(`analysis_${id}`));
+  browserStorage.removeItem('analysis_index');
 }
 
 // Leveling Database Functions - Enhanced for Multi-Discipline
@@ -590,13 +560,7 @@ export function saveRFP(project: RFPProject): string {
   const rfps = getSavedRFPs();
   const updatedIndex = [...rfps, id];
   
-  // Keep only last 100 RFPs for performance
-  if (updatedIndex.length > 100) {
-    const oldRFPId = updatedIndex.shift();
-    if (oldRFPId) {
-      localStorage.removeItem(`rfp_${oldRFPId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
   
   secureStore('rfp_index', updatedIndex);
   
@@ -654,7 +618,7 @@ export function updateRFPStatus(id: string, status: SavedRFP['status']): void {
 }
 
 export function deleteRFP(id: string): void {
-  localStorage.removeItem(`rfp_${id}`);
+  browserStorage.removeItem(`rfp_${id}`);
   const rfps = getSavedRFPs().filter(rfpId => rfpId !== id);
   secureStore('rfp_index', rfps);
 }
@@ -680,8 +644,8 @@ export function linkBidToRFP(rfpId: string, bidAnalysisId: string): void {
 
 export function clearAllRFPs(): void {
   const rfps = getSavedRFPs();
-  rfps.forEach(id => localStorage.removeItem(`rfp_${id}`));
-  localStorage.removeItem('rfp_index');
+  rfps.forEach(id => browserStorage.removeItem(`rfp_${id}`));
+  browserStorage.removeItem('rfp_index');
 }
 
 // Project Ecosystem Storage Functions - Added for project management functionality
@@ -707,13 +671,7 @@ export function saveProject(project: ProjectEcosystem): string {
   const projects = getSavedProjects();
   const updatedIndex = [...projects, id];
 
-  // Keep only last 100 projects for performance
-  if (updatedIndex.length > 100) {
-    const oldProjectId = updatedIndex.shift();
-    if (oldProjectId) {
-      localStorage.removeItem(`project_${oldProjectId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
 
   secureStore('project_index', updatedIndex);
 
@@ -763,7 +721,7 @@ export function updateProject(id: string, updates: Partial<ProjectEcosystem>): v
 }
 
 export function deleteProject(id: string): void {
-  localStorage.removeItem(`project_${id}`);
+  browserStorage.removeItem(`project_${id}`);
   const projects = getSavedProjects().filter(projectId => projectId !== id);
   secureStore('project_index', projects);
 }
@@ -1053,13 +1011,13 @@ export function getProjectIntelligence(discipline?: 'construction' | 'design' | 
 export function clearAllProjects(): void {
   const projects = getSavedProjects();
   projects.forEach(id => {
-    localStorage.removeItem(`project_${id}`);
+    browserStorage.removeItem(`project_${id}`);
     // Also clean up change orders for this project
     const changeOrders = getProjectChangeOrders(id);
-    changeOrders.forEach(co => localStorage.removeItem(`changeorder_${co.id}`));
-    localStorage.removeItem(`project_changeorders_${id}`);
+    changeOrders.forEach(co => browserStorage.removeItem(`changeorder_${co.id}`));
+    browserStorage.removeItem(`project_changeorders_${id}`);
   });
-  localStorage.removeItem('project_index');
+  browserStorage.removeItem('project_index');
 }
 
 // Phase and Milestone Management Functions
@@ -1179,4 +1137,9 @@ function checkPhaseAdvancement(project: ProjectEcosystem): ProjectEcosystem {
       phases: updatedPhases
     }
   };
+}
+export function updateSavedAnalysis(id: string, result: AnalysisResult) {
+  const existing = getAnalysis(id);
+  if (!existing) throw new Error('Saved analysis was not found.');
+  secureStore(`analysis_${id}`, { ...existing, result });
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { browserStorage } from '@/lib/browser-storage';
+
 import { useState, useEffect, useCallback } from 'react';
 import { getAllAnalyses, SavedAnalysis } from '@/lib/storage';
 import { calculateMultiDisciplineRisk } from '@/lib/analysis/risk-analyzer';
@@ -105,14 +107,14 @@ function ExplainCell({
       const exp: VarianceExplanation = await response.json();
       setExplanation(exp);
 
-      // Cache the explanation in browser localStorage for export use
+      // Cache the explanation in browser browserStorage for export use
       try {
         const cacheKey = `levelr_variance_cache_${exp.key}`;
         const cacheEntry = {
           data: exp,
           expiry: Date.now() + (14 * 24 * 60 * 60 * 1000) // 14 days
         };
-        localStorage.setItem(cacheKey, JSON.stringify(cacheEntry));
+        browserStorage.setItem(cacheKey, JSON.stringify(cacheEntry));
         console.log(`💾 Cached individual explanation in browser: ${exp.key}`);
       } catch (error) {
         console.warn('Failed to cache individual explanation:', error);
@@ -454,14 +456,14 @@ export default function BidLeveling({ projectContext }: BidLevelingProps = {}) {
             const explanation = await response.json();
             console.log(`✅ Generated explanation for ${itemCode}: ${explanation.short.substring(0, 50)}...`);
 
-            // Cache the explanation in browser localStorage for export use
+            // Cache the explanation in browser browserStorage for export use
             try {
               const cacheKey = `levelr_variance_cache_${explanation.key}`;
               const cacheEntry = {
                 data: explanation,
                 expiry: Date.now() + (14 * 24 * 60 * 60 * 1000) // 14 days
               };
-              localStorage.setItem(cacheKey, JSON.stringify(cacheEntry));
+              browserStorage.setItem(cacheKey, JSON.stringify(cacheEntry));
               console.log(`💾 Cached explanation in browser: ${explanation.key}`);
             } catch (error) {
               console.warn('Failed to cache explanation:', error);
@@ -482,13 +484,13 @@ export default function BidLeveling({ projectContext }: BidLevelingProps = {}) {
       console.log(`🎉 Bulk analysis complete: ${successCount} explanations generated, ${errorCount} errors`);
 
       if (successCount > 0) {
-        // Load all generated explanations from localStorage and display in UI
+        // Load all generated explanations from browserStorage and display in UI
         const allExplanations: VarianceExplanation[] = [];
         try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
+          for (let i = 0; i < browserStorage.length; i++) {
+            const key = browserStorage.key(i);
             if (key && key.startsWith('levelr_variance_cache_')) {
-              const cached = localStorage.getItem(key);
+              const cached = browserStorage.getItem(key);
               if (cached) {
                 const parsedCache = JSON.parse(cached);
                 if (Date.now() <= parsedCache.expiry) {

@@ -55,7 +55,7 @@ export default function ProjectManager({ onCreateRFP, onAnalyzeProposal }: Proje
     setMockDataEnabled(isMockDataEnabled());
   }, []);
 
-  const loadData = async () => {
+  async function loadData() {
     setIsLoading(true);
     try {
       const savedProjects = getAllProjects();
@@ -68,7 +68,7 @@ export default function ProjectManager({ onCreateRFP, onAnalyzeProposal }: Proje
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const handleProjectCreated = (projectId: string) => {
     setShowCreator(false);

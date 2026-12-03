@@ -49,21 +49,21 @@ export class MultiDisciplineMarketAnalyzer {
     
     if (feePercentage < benchmarks.low) {
       return {
-        status: 'BELOW_MARKET' as const,
+        status: 'BELOW_GUIDELINE' as const,
         message: `Design fee of ${feePercentage.toFixed(1)}% is below typical range of ${benchmarks.low}-${benchmarks.high}%`,
         severity: 'medium' as const,
         recommendation: 'Verify scope completeness and fee adequacy'
       };
     } else if (feePercentage > benchmarks.high) {
       return {
-        status: 'ABOVE_MARKET' as const,
+        status: 'ABOVE_GUIDELINE' as const,
         message: `Design fee of ${feePercentage.toFixed(1)}% exceeds typical range of ${benchmarks.low}-${benchmarks.high}%`,
         severity: 'high' as const,
         recommendation: 'Evaluate premium services and scope complexity'
       };
     } else {
       return {
-        status: 'MARKET_RATE' as const,
+        status: 'WITHIN_GUIDELINE' as const,
         message: `Design fee of ${feePercentage.toFixed(1)}% is within market range`,
         severity: 'low' as const,
         recommendation: 'Fee appears competitive for scope'
@@ -83,21 +83,21 @@ export class MultiDisciplineMarketAnalyzer {
     
     if (tradePercentage < benchmarks.low) {
       return {
-        status: 'BELOW_MARKET' as const,
+        status: 'BELOW_GUIDELINE' as const,
         message: `${tradeType} cost of ${tradePercentage.toFixed(1)}% is below typical range of ${benchmarks.low}-${benchmarks.high}%`,
         severity: 'medium' as const,
         recommendation: 'Verify completeness of trade scope and pricing'
       };
     } else if (tradePercentage > benchmarks.high) {
       return {
-        status: 'ABOVE_MARKET' as const,
+        status: 'ABOVE_GUIDELINE' as const,
         message: `${tradeType} cost of ${tradePercentage.toFixed(1)}% exceeds typical range of ${benchmarks.low}-${benchmarks.high}%`,
         severity: 'high' as const,
         recommendation: 'Evaluate premium equipment and installation complexity'
       };
     } else {
       return {
-        status: 'MARKET_RATE' as const,
+        status: 'WITHIN_GUIDELINE' as const,
         message: `${tradeType} cost of ${tradePercentage.toFixed(1)}% is within market range`,
         severity: 'low' as const,
         recommendation: 'Trade pricing appears competitive'

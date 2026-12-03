@@ -33,7 +33,7 @@ export default function ProjectEcosystem({ onCreateRFP, onAnalyzeProposal }: Pro
     loadData();
   }, []);
 
-  const loadData = () => {
+  function loadData() {
     const savedRfps = getAllRFPs();
     const savedAnalyses = getAllAnalyses();
     const intelligence = getMarketIntelligence();
@@ -41,7 +41,7 @@ export default function ProjectEcosystem({ onCreateRFP, onAnalyzeProposal }: Pro
     setRfps(savedRfps);
     setAnalyses(savedAnalyses);
     setMarketIntel(intelligence);
-  };
+  }
 
   const getDisciplineIcon = (discipline: string) => {
     switch (discipline) {

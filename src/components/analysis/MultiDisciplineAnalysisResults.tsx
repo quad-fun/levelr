@@ -70,11 +70,11 @@ export default function MultiDisciplineAnalysisResults({
     if (!variance) return <BarChart3 className="h-4 w-4 text-gray-500" />;
     
     switch (variance.status) {
-      case 'ABOVE_MARKET':
+      case 'ABOVE_GUIDELINE':
         return <TrendingUp className="h-4 w-4 text-red-500" />;
-      case 'BELOW_MARKET':
+      case 'BELOW_GUIDELINE':
         return <TrendingDown className="h-4 w-4 text-blue-500" />;
-      case 'MARKET_RATE':
+      case 'WITHIN_GUIDELINE':
         return <CheckCircle className="h-4 w-4 text-green-500" />;
     }
   };
@@ -274,18 +274,18 @@ function OverviewTab({
       {/* Market Analysis */}
       {marketVariance && (
         <div className={`rounded-lg p-4 border-l-4 ${
-          marketVariance.status === 'ABOVE_MARKET' ? 'bg-red-50 border-red-400' :
-          marketVariance.status === 'BELOW_MARKET' ? 'bg-blue-50 border-blue-400' :
+          marketVariance.status === 'ABOVE_GUIDELINE' ? 'bg-red-50 border-red-400' :
+          marketVariance.status === 'BELOW_GUIDELINE' ? 'bg-blue-50 border-blue-400' :
           'bg-green-50 border-green-400'
         }`}>
           <div className="flex items-center space-x-3">
             <div className={`p-2 rounded-full ${
-              marketVariance.status === 'ABOVE_MARKET' ? 'bg-red-100' :
-              marketVariance.status === 'BELOW_MARKET' ? 'bg-blue-100' :
+              marketVariance.status === 'ABOVE_GUIDELINE' ? 'bg-red-100' :
+              marketVariance.status === 'BELOW_GUIDELINE' ? 'bg-blue-100' :
               'bg-green-100'
             }`}>
-              {marketVariance.status === 'ABOVE_MARKET' ? <TrendingUp className="h-5 w-5 text-red-600" /> :
-               marketVariance.status === 'BELOW_MARKET' ? <TrendingDown className="h-5 w-5 text-blue-600" /> :
+              {marketVariance.status === 'ABOVE_GUIDELINE' ? <TrendingUp className="h-5 w-5 text-red-600" /> :
+               marketVariance.status === 'BELOW_GUIDELINE' ? <TrendingDown className="h-5 w-5 text-blue-600" /> :
                <CheckCircle className="h-5 w-5 text-green-600" />}
             </div>
             <div className="flex-1">
@@ -395,9 +395,9 @@ function ScopeTab({
 
   const getVarianceColor = (status: string) => {
     switch (status) {
-      case 'BELOW_MARKET': return 'border-green-200 bg-green-50';
-      case 'MARKET_RATE': return 'border-gray-200 bg-gray-50';
-      case 'ABOVE_MARKET': return 'border-yellow-200 bg-yellow-50';
+      case 'BELOW_GUIDELINE': return 'border-green-200 bg-green-50';
+      case 'WITHIN_GUIDELINE': return 'border-gray-200 bg-gray-50';
+      case 'ABOVE_GUIDELINE': return 'border-yellow-200 bg-yellow-50';
       default: return 'border-gray-200 bg-white';
     }
   };
@@ -406,11 +406,11 @@ function ScopeTab({
     if (!variance) return <Target className="h-4 w-4 text-gray-500" />;
 
     switch (variance.status) {
-      case 'BELOW_MARKET':
+      case 'BELOW_GUIDELINE':
         return <TrendingDown className="h-4 w-4 text-green-600" />;
-      case 'MARKET_RATE':
+      case 'WITHIN_GUIDELINE':
         return <Target className="h-4 w-4 text-gray-600" />;
-      case 'ABOVE_MARKET':
+      case 'ABOVE_GUIDELINE':
         return <TrendingUp className="h-4 w-4 text-red-600" />;
       default:
         return <Target className="h-4 w-4 text-gray-500" />;

@@ -47,7 +47,7 @@ export default function RFPBuilder({ initialRFPId, onComplete, onCancel, initial
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   
   // Initialize RFP project with optional pre-filled data
-  const [project, setProject] = useState<RFPProject>({
+  const [project, setProject] = useState<RFPProject>(() => ({
     id: '',
     projectName: initialProjectData?.projectName || '',
     discipline: initialProjectData?.discipline || 'construction',
@@ -109,7 +109,7 @@ export default function RFPBuilder({ initialRFPId, onComplete, onCancel, initial
     },
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
-  });
+  }));
 
   // Load existing RFP if initialRFPId provided
   useEffect(() => {

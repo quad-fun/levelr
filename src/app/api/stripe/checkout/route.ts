@@ -1,3 +1,4 @@
+import { authorizeRequest } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
@@ -7,6 +8,8 @@ const stripe = process.env.STRIPE_SECRET_KEY
   : null;
 
 export async function POST(request: NextRequest) {
+  const userId = await authorizeRequest(request);
+  if (typeof userId !== 'string') return userId;
   try {
     // Check if Stripe is configured (growth rails)
     if (!stripe) {
@@ -16,7 +19,8 @@ export async function POST(request: NextRequest) {
       );
     }
     
-    const { email, priceId, successUrl, cancelUrl } = await request.json();
+    const { email } = await request.json();
+    const priceId = process.env.STRIPE_PRICE_ID;
 
     if (!email || !priceId) {
       return NextResponse.json(
@@ -28,7 +32,6 @@ export async function POST(request: NextRequest) {
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
       customer_email: email,
-      payment_method_types: ['card'],
       line_items: [
         {
           price: priceId,
@@ -36,8 +39,8 @@ export async function POST(request: NextRequest) {
         },
       ],
       mode: 'subscription',
-      success_url: successUrl || `${request.nextUrl.origin}/analyze?upgraded=true`,
-      cancel_url: cancelUrl || `${request.nextUrl.origin}/pricing?cancelled=true`,
+      success_url: `${request.nextUrl.origin}/analyze?upgraded=true`,
+      cancel_url: `${request.nextUrl.origin}/pricing?cancelled=true`,
       metadata: {
         email,
         source: 'powerbid_mvp'
@@ -61,4 +64,4 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
