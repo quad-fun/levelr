@@ -17,16 +17,16 @@ test('paid access requires active, matching-price, current-period single-seat su
   assert.equal(paidPeriod([{ ...subscription, items: { data: [{ ...subscription.items.data[0], quantity: 2 }] } }], 'price_starter', now), null);
 });
 test('checkout price validation rejects accidental old $299, wrong currencies and annual prices', () => {
-  const price = { active: true, currency: 'usd', unit_amount: 1900, type: 'recurring', recurring: { interval: 'month', interval_count: 1, usage_type: 'licensed' } };
+  const price = { active: true, metadata: { included_extractions: '10' }, currency: 'usd', unit_amount: 1900, type: 'recurring', recurring: { interval: 'month', interval_count: 1, usage_type: 'licensed' } };
   assert.equal(validPrice(price), true);
   for (const patch of [{ unit_amount: 29900 }, { currency: 'eur' }, { active: false }, { recurring: null }, { recurring: { ...price.recurring, interval: 'year' } }]) assert.equal(validPrice({ ...price, ...patch }), false);
 });
 test('monthly allowance survives concurrent requests and resets only for a new billing-period key', async () => {
   const data = new Map<string, { value: Counter; version: string }>(); let version = 0;
   const store: CounterStore = { read: async key => { const row = data.get(key); return row ? { value: { ...row.value }, version: row.version } : null; }, write: async (key, value, previous) => { if ((data.get(key)?.version ?? null) !== previous) return false; data.set(key, { value, version: String(++version) }); return true; } };
-  for (let i = 0; i < 29; i++) await reserveMonthlyExtraction(store, 'period-1');
+  for (let i = 0; i < 9; i++) await reserveMonthlyExtraction(store, 'period-1');
   const results = await Promise.allSettled(Array.from({ length: 8 }, () => reserveMonthlyExtraction(store, 'period-1')));
-  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1); assert.equal(data.get('period-1')!.value.count, 30);
+  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1); assert.equal(data.get('period-1')!.value.count, 10);
   await assert.rejects(() => reserveMonthlyExtraction(store, 'period-1'), /billing month/);
   await reserveMonthlyExtraction(store, 'period-2'); assert.equal(data.get('period-2')!.value.count, 1);
   await assert.rejects(() => reserveMonthlyExtraction({ ...store, read: async () => { throw new Error('offline'); } }, 'period-1'), /offline/);

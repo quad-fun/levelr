@@ -1,2 +1,2 @@
-export const STARTER_PLAN = { name: 'Starter', monthlyPrice: 19, currency: 'USD', extractions: 30, lookupKey: 'levelr_starter_monthly_v1' } as const;
-export const PLAN_FEATURES = ['30 bid extractions per billing month', 'Compare up to five reviewed bids', 'Optional services and custom adjustments', 'Unlimited comparisons and Excel/PDF exports of saved bids', 'Encrypted history on this device', 'Cancel through the billing portal'] as const;
+export const STARTER_PLAN = { name: 'Starter', monthlyPrice: 19, currency: 'USD', extractions: 10, lookupKey: 'levelr_starter_10_monthly_v2' } as const;
+export const PLAN_FEATURES = [`${STARTER_PLAN.extractions} bid extractions per billing month`, 'Compare up to five reviewed bids', 'Optional services and custom adjustments', 'Unlimited comparisons and Excel/PDF exports of saved bids', 'Encrypted history on this device', 'Cancel through the billing portal'] as const;

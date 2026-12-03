@@ -10,6 +10,7 @@ export const extractionSchema = z.strictObject({
   assumptions: z.array(z.strictObject({ text: z.string().max(1000), source: sourceSchema })),
   document_quality: z.enum(['professional_typed', 'scanned', 'handwritten']),
   uncertainties: z.array(z.string().max(1000)),
+  review_flags: z.array(z.strictObject({ title: z.string().max(200), level: z.enum(['Clarify', 'Scope gap', 'Note']), observation: z.string().max(1000), question: z.string().max(600), source: sourceSchema })).max(50).default([]),
 });
 export type Extraction = z.infer<typeof extractionSchema>;
 export type SourceEvidence = z.infer<typeof sourceSchema> & { textMatch: boolean | null };
@@ -28,7 +29,7 @@ export function sourceMatches(source: z.infer<typeof sourceSchema>, text?: strin
 export function normalizeExtraction(value: unknown, discipline: AnalysisResult['discipline'], fileName: string, model: string, sourceText?: string): AnalysisResult {
   const extraction = extractionSchema.parse(value);
   if (extraction.line_items.length > 500 || extraction.exclusions.length > 100 || extraction.assumptions.length > 100) throw new Error('Extraction contains too many items');
-  const issues = [...extraction.uncertainties];
+  const issues = [...extraction.uncertainties, ...extraction.review_flags.filter(flag => flag.level !== 'Note').map(flag => `${flag.title}: ${flag.observation}`)];
   if (!extraction.contractor_name) issues.push('Contractor name was not found.');
   if (extraction.total_amount === null) issues.push('A stated bid total was not found.');
   if (!extraction.currency) issues.push('Currency was not stated.');
@@ -38,7 +39,7 @@ export function normalizeExtraction(value: unknown, discipline: AnalysisResult['
   if (difference !== null && Math.abs(difference) > 0.01) issues.push(`The included line items differ from the stated total by ${difference.toFixed(2)}. Review inclusions, subtotals and allowances.`);
   if (extraction.line_items.some(item => item.amount === null)) issues.push('Some scope items have no stated price. They were not assigned an estimated amount.');
   if (extraction.line_items.some(item => item.included_in_total === 'unknown')) issues.push('Some items have unclear inclusion in the bid total.');
-  const sources = [...extraction.line_items.map(item => item.source), ...extraction.exclusions.map(item => item.source), ...extraction.assumptions.map(item => item.source), ...(extraction.total_source ? [extraction.total_source] : [])];
+  const sources = [...extraction.review_flags.map(flag => flag.source), ...extraction.line_items.map(item => item.source), ...extraction.exclusions.map(item => item.source), ...extraction.assumptions.map(item => item.source), ...(extraction.total_source ? [extraction.total_source] : [])];
   if (!sources.length || sources.some(source => !source.quote.trim())) issues.push('Some extracted facts have no source quotation.');
   if (sourceText && sources.some(source => sourceMatches(source, sourceText) === false)) issues.push('Some source quotations could not be matched to the uploaded text.');
   if (!sourceText) issues.push('PDF/image source quotations need visual confirmation against the original document.');
