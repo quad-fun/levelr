@@ -17,6 +17,7 @@ export type AnalysisTrust = {
   version: 1; status: 'needs_review' | 'reviewed'; model: string; sourceFile: string; sourceHash?: string;
   extraction: Extraction; issues: string[]; extractedTotal: number; difference: number | null;
   reviewedAt?: string; reviewNotes?: string; correctedTotal?: number; reviewedContractor?: string; reviewedCurrency?: string; reviewedItems?: Extraction['line_items'];
+  services?: { selectedOptions: number[]; custom: { id: string; description: string; amount: number | null; selected: boolean }[] };
 };
 export function cents(value: number) { return Math.round((value + Number.EPSILON) * 100); }
 export function sourceMatches(source: z.infer<typeof sourceSchema>, text?: string): boolean | null {

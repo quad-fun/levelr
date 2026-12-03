@@ -36,7 +36,7 @@ Every provider request emits `ai_request` JSON with request ID, operation, model
 
 ## Production guard
 
-Production requests fail closed with HTTP 503 unless `CLERK_SECRET_KEY` is a live key. The existing project's production Clerk values were development keys during implementation. Before enabling production, configure the corresponding live publishable/secret key pair, production origins and your intended sign-up/invitation policy in Clerk. Do not copy real users into the development instance or enable Clerk test mode in production.
+Production requests fail closed with HTTP 503 unless both `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are matching live-instance keys. The existing project's production Clerk values were development keys during implementation. Before enabling production, configure the corresponding live publishable/secret key pair, production origins and your intended sign-up/invitation policy in Clerk. Do not copy real users into the development instance or enable Clerk test mode in production.
 
 The private store and separate production/development history-encryption secrets were already configured. Never casually rotate the history-encryption secret; export restorable backups first.
 
@@ -53,3 +53,11 @@ EVAL_BASE_URL=http://localhost:3100 node --env-file=.env.local --import tsx scri
 The harness verifies model availability, creates a disposable account, submits human-authored synthetic TXT/PDF/XLSX bids, checks exact totals, priced items, exclusions, source quotes and page/cell locations, writes a report to `/private/tmp/levelr-evaluation-report.json`, and removes the account/session. Synthetic fixtures exercise formats and regressions; they do not establish accuracy on customer documents.
 
 A public procurement release still needs a representative, consented customer-document evaluation corpus with human-reviewed ground truth and agreed acceptance thresholds for totals, scope omissions, exclusions, evidence accuracy and unsupported claims. Until then, use an invitation-only pilot with human review. Merging code or passing a build does not certify decision accuracy.
+
+## Optional services and readable exports
+
+The base bid total remains unchanged. Extraction captures excluded priced add-ons and signed add/deduct alternates as separate rows. A replacement alternate total is not an incremental price: its amount stays unknown until reviewed. In review, select confirmed excluded services, or add named custom services with signed amounts. Included rows and subtotals cannot be selected again. Unpriced options must be priced explicitly before selection. Review notes record the basis of adjustments. Resolve mutually exclusive alternatives with the bidder before selecting them.
+
+Comparison, PDF and Excel use the same deterministic adjusted total: base + selected options + selected custom services, rounded in cents. Custom services are labelled as user adjustments. Their inclusion does not establish that bids have equivalent scope.
+
+Single-bid and comparison workbooks use the same layout: Summary, Services, Evidence, Clarifications, Exclusions and Review audit. Numeric prices keep cents and number formats. Selected services feed formula-based summary totals; source quotes and original/reviewed prices are separate. Headers are frozen, long text wraps, and print layouts repeat headers. ExcelJS is loaded only on export; its UUID dependency is overridden to the compatible patched 11.x release. `scripts/verify-reviewed-exports.mts` creates synthetic examples for visual and calculation checks.
