@@ -1,6 +1,6 @@
 import 'server-only';
 import { get, del } from '@vercel/blob';
-import * as XLSX from 'xlsx';
+import { spreadsheetToText } from './document-processor';
 import type { ProcessedDocument } from './document-processor';
 import { ownedUploadPath, MAX_UPLOAD_BYTES } from './upload-policy';
 
@@ -26,8 +26,7 @@ export async function readUpload(doc: ProcessedDocument, userId: string): Promis
   if (buffer.length > MAX_UPLOAD_BYTES) throw new Error('Uploaded document exceeds the size limit');
   let content: string;
   if (doc.fileType === 'excel') {
-    const workbook = XLSX.read(buffer, { type: 'buffer' });
-    content = workbook.SheetNames.map(name => `=== ${name} ===\n${XLSX.utils.sheet_to_csv(workbook.Sheets[name])}`).join('\n\n');
+    content = spreadsheetToText(new Uint8Array(buffer));
   } else if (doc.fileType === 'text') {
     content = buffer.toString('utf8');
   } else {

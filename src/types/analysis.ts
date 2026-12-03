@@ -1,3 +1,4 @@
+import type { AnalysisTrust } from '@/lib/analysis/extraction';
 export interface LineItem {
   description: string;
   cost: number;
@@ -94,7 +95,7 @@ export interface DesignDeliverable {
 // Trade services analysis interfaces  
 export interface TechnicalSystemAnalysis {
   system_name: string;
-  category: 'electrical' | 'mechanical' | 'plumbing' | 'structural' | 'civil' | 'environmental';
+  category: 'electrical' | 'mechanical' | 'plumbing' | 'structural' | 'civil' | 'environmental' | 'unknown';
   total_cost: number;
   equipment_cost?: number;
   labor_cost?: number;
@@ -121,6 +122,7 @@ export interface EquipmentSpec {
 }
 
 export interface AnalysisResult {
+  trust?: AnalysisTrust;
   contractor_name: string;
   total_amount: number;
   project_name?: string;
@@ -167,7 +169,7 @@ export interface AnalysisResult {
 }
 
 export interface MarketVariance {
-  status: 'ABOVE_MARKET' | 'BELOW_MARKET' | 'MARKET_RATE';
+  status: 'ABOVE_GUIDELINE' | 'BELOW_GUIDELINE' | 'WITHIN_GUIDELINE';
   message: string;
   severity: 'high' | 'medium' | 'low';
   recommendation: string;

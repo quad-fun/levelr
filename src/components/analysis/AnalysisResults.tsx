@@ -83,9 +83,9 @@ export default function AnalysisResults({ analysis }: AnalysisResultsProps) {
 
   const getVarianceColor = (status: string) => {
     switch (status) {
-      case 'ABOVE_MARKET': return 'text-red-600 bg-red-50 border-red-200';
-      case 'BELOW_MARKET': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
-      case 'MARKET_RATE': return 'text-green-600 bg-green-50 border-green-200';
+      case 'ABOVE_GUIDELINE': return 'text-red-600 bg-red-50 border-red-200';
+      case 'BELOW_GUIDELINE': return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+      case 'WITHIN_GUIDELINE': return 'text-green-600 bg-green-50 border-green-200';
       default: return 'text-gray-600 bg-gray-50 border-gray-200';
     }
   };
@@ -494,7 +494,7 @@ export default function AnalysisResults({ analysis }: AnalysisResultsProps) {
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center">
-                      {variance.status === 'MARKET_RATE' ? (
+                      {variance.status === 'WITHIN_GUIDELINE' ? (
                         <CheckCircle className="h-4 w-4 mr-2" />
                       ) : (
                         <TrendingUp className="h-4 w-4 mr-2" />

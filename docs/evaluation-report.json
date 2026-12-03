@@ -1,0 +1,37 @@
+{
+  "evaluatedAt": "2026-12-03T00:56:21.713Z",
+  "model": "claude-sonnet-4-6",
+  "corpus": "Three synthetic, human-authored single-page bid fixtures in text, PDF and Excel. Not a customer-document benchmark.",
+  "results": [
+    {
+      "format": "text",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 6,
+      "locationsChecked": false,
+      "durationMs": 14113
+    },
+    {
+      "format": "pdf",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 6,
+      "locationsChecked": true,
+      "durationMs": 9656
+    },
+    {
+      "format": "excel",
+      "passed": true,
+      "totalExact": true,
+      "pricedItemsExact": true,
+      "exclusionsFound": true,
+      "sourceQuotesMatched": 6,
+      "locationsChecked": true,
+      "durationMs": 8979
+    }
+  ]
+}

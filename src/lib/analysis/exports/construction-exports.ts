@@ -1,3 +1,4 @@
+import { isReviewed } from '@/lib/analysis/extraction';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -16,6 +17,7 @@ interface JsPDFWithAutoTable extends jsPDF {
 }
 
 export function exportConstructionAnalysisToPDF(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -460,6 +462,7 @@ export function exportConstructionAnalysisToPDF(analysis: AnalysisResult): void 
 }
 
 export function exportConstructionAnalysisToExcel(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   // Create workbook
   const wb = XLSX.utils.book_new();
 
@@ -868,6 +871,7 @@ export function exportConstructionAnalysisToExcel(analysis: AnalysisResult): voi
 
 // Enhanced Excel export for bid leveling with professional analysis (5+ sheets)
 export async function exportBidLevelingToExcel(selectedAnalyses: SavedAnalysis[]) {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   const wb = XLSX.utils.book_new();
 
   // Sort bids by total amount for consistent ranking
@@ -1335,6 +1339,7 @@ export async function exportBidLevelingToExcel(selectedAnalyses: SavedAnalysis[]
 
 // Enhanced PDF export for bid leveling (comprehensive)
 export function exportBidLevelingToPDF(selectedAnalyses: SavedAnalysis[]) {
+  if (selectedAnalyses.some(item => !isReviewed(item.result))) throw new Error('Review all bids before exporting.');
   const doc = new jsPDF();
   let currentY = 20;
 
@@ -1719,12 +1724,7 @@ async function addVarianceExplanationSheet(wb: XLSX.WorkBook, bids: SavedAnalysi
           const cached = await getCachedVarianceExplanation(rows, selectedBids);
 
           if (cached) {
-            // Calculate confidence based on variance magnitude and explanation length
-            let confidence = 'High';
-            const variancePct = rows[0].variancePct;
-            if (variancePct < 5) confidence = 'Medium';
-            if (variancePct < 2) confidence = 'Low';
-            if (cached.short.includes('Unable to') || cached.model === 'fallback') confidence = 'Low';
+            const confidence = 'Unverified AI interpretation';
 
             explanations.push({
               scope: `${divisionCode} - ${divisionName}`,

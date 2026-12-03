@@ -110,3 +110,11 @@ test('failed legacy import keeps original plaintext records intact', async () =>
   assert.equal(disk.getItem('analysis_index'), '["old"]');
   assert.equal(disk.getItem('analysis_old'), '{"total":123}');
 });
+
+test('saved history retains more than the former silent fifty-record cap', async () => {
+  const { saveAnalysis, getSavedAnalyses, getAnalysis } = await import('../src/lib/storage');
+  const disk = new MemoryStorage(); unlockBrowserStorage('user_retention', 'ef'.repeat(32), disk);
+  const first = saveAnalysis({ contractor_name: 'First', total_amount: 100, discipline: 'construction', csi_divisions: {} });
+  for (let i=0;i<55;i++) saveAnalysis({ contractor_name: `Bid ${i}`, total_amount: 100+i, discipline: 'construction', csi_divisions: {} });
+  assert.equal(getSavedAnalyses().length,56); assert.equal(getAnalysis(first)?.result.contractor_name,'First');
+});

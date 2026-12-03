@@ -1,4 +1,4 @@
-import { browserStorage } from '@/lib/browser-storage';
+import { browserStorage, updateBrowserRecords } from '@/lib/browser-storage';
 import { UsageData, AnalysisResult, MarketVariance, RiskAssessment } from '@/types/analysis';
 import { RFPProject, SavedRFP } from '@/types/rfp';
 import {
@@ -158,21 +158,15 @@ export function saveAnalysis(
   };
   
   // Save individual analysis
-  secureStore(`analysis_${id}`, savedAnalysis);
+  // Commit the record and history index together below.
   
   // Update analysis index
   const analyses = getSavedAnalyses();
   const updatedIndex = [...analyses, id];
   
-  // Keep only last 50 analyses for performance
-  if (updatedIndex.length > 50) {
-    const oldAnalysisId = updatedIndex.shift();
-    if (oldAnalysisId) {
-      browserStorage.removeItem(`analysis_${oldAnalysisId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
   
-  secureStore('analysis_index', updatedIndex);
+  updateBrowserRecords({ [`analysis_${id}`]: JSON.stringify(savedAnalysis), analysis_index: JSON.stringify(updatedIndex) });
   
   // Track usage
   trackAnalysis();
@@ -566,13 +560,7 @@ export function saveRFP(project: RFPProject): string {
   const rfps = getSavedRFPs();
   const updatedIndex = [...rfps, id];
   
-  // Keep only last 100 RFPs for performance
-  if (updatedIndex.length > 100) {
-    const oldRFPId = updatedIndex.shift();
-    if (oldRFPId) {
-      browserStorage.removeItem(`rfp_${oldRFPId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
   
   secureStore('rfp_index', updatedIndex);
   
@@ -683,13 +671,7 @@ export function saveProject(project: ProjectEcosystem): string {
   const projects = getSavedProjects();
   const updatedIndex = [...projects, id];
 
-  // Keep only last 100 projects for performance
-  if (updatedIndex.length > 100) {
-    const oldProjectId = updatedIndex.shift();
-    if (oldProjectId) {
-      browserStorage.removeItem(`project_${oldProjectId}`);
-    }
-  }
+  // History is retained until the user explicitly deletes it.
 
   secureStore('project_index', updatedIndex);
 
@@ -1155,4 +1137,9 @@ function checkPhaseAdvancement(project: ProjectEcosystem): ProjectEcosystem {
       phases: updatedPhases
     }
   };
+}
+export function updateSavedAnalysis(id: string, result: AnalysisResult) {
+  const existing = getAnalysis(id);
+  if (!existing) throw new Error('Saved analysis was not found.');
+  secureStore(`analysis_${id}`, { ...existing, result });
 }

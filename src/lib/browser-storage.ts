@@ -89,3 +89,21 @@ export function importLegacyHistory() {
   }
   legacyKeys.forEach(key => storage.removeItem(key));
 }
+
+// Atomic at the adapter level: roll back every affected ciphertext on failure.
+export function updateBrowserRecords(records: Record<string, string>, remove: string[] = []) {
+  const s = current();
+  const affected = new Set([...Object.keys(records), ...remove]);
+  const originals = new Map([...affected].map(key => [key, s.storage.getItem(prefix(s.userId) + key)]));
+  try {
+    for (const key of remove) browserStorage.removeItem(key);
+    for (const [key, value] of Object.entries(records)) browserStorage.setItem(key, value);
+  } catch (error) {
+    for (const key of affected) s.storage.removeItem(prefix(s.userId) + key);
+    for (const [key, value] of originals) if (value !== null) s.storage.setItem(prefix(s.userId) + key, value);
+    throw error;
+  }
+}
+export function replaceBrowserWorkspace(records: Record<string, string>) {
+  updateBrowserRecords(records, keys());
+}

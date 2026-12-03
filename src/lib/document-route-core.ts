@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { AnalysisServiceError } from './ai/errors';
 import { ownedUploadPath } from './upload-policy';
 import type { ProcessedDocument } from './document-processor';
 
@@ -11,7 +12,7 @@ type DocumentRouteDependencies = {
 
 export async function runDocumentAnalysis(
   request: NextRequest,
-  analyze: (doc: ProcessedDocument) => Promise<unknown>,
+  analyze: (doc: ProcessedDocument, context: { userId: string; signal: AbortSignal }) => Promise<unknown>,
   dependencies: DocumentRouteDependencies,
 ) {
   const userId = await dependencies.authorize(request);
@@ -33,9 +34,10 @@ export async function runDocumentAnalysis(
     }
     const resolved = pathname ? await dependencies.read(doc, userId) : doc;
     if (!dependencies.isConfigured()) return NextResponse.json({ error: 'Analysis is not configured' }, { status: 503 });
-    return NextResponse.json({ analysis: await analyze(resolved) }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ analysis: await analyze(resolved, { userId, signal: request.signal }) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Document analysis failed:', error instanceof Error ? error.name : 'Unknown error');
+    if (error instanceof AnalysisServiceError) return NextResponse.json({ error: error.message, code: error.code }, { status: error.status, headers: { 'Cache-Control': 'no-store', ...(error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : {}) } });
     const status = error instanceof RangeError ? 413 : error instanceof SyntaxError ? 400 : 502;
     return NextResponse.json({ error: status === 413 ? 'Document request is too large. Upload the file again.' : status === 400 ? 'Invalid document request' : 'Analysis failed. Please upload your document again and retry.' }, { status });
   } finally {

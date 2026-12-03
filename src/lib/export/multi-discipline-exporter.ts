@@ -175,8 +175,8 @@ export class MultiDisciplineExporter {
       yPos += 8;
       
       doc.setFontSize(11);
-      const statusColor = marketVariance.status === 'ABOVE_MARKET' ? [220, 53, 69] :
-                         marketVariance.status === 'BELOW_MARKET' ? [13, 110, 253] : [25, 135, 84];
+      const statusColor = marketVariance.status === 'ABOVE_GUIDELINE' ? [220, 53, 69] :
+                         marketVariance.status === 'BELOW_GUIDELINE' ? [13, 110, 253] : [25, 135, 84];
       doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
       doc.text(`Status: ${marketVariance.status.replace('_', ' ')}`, 20, yPos);
       yPos += 6;

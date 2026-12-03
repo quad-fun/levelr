@@ -1,3 +1,4 @@
+import { isReviewed } from '@/lib/analysis/extraction';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -24,6 +25,7 @@ import { getCachedVarianceExplanation } from '../../varianceExplain';
 import { SavedAnalysis } from '@/lib/storage';
 
 export function exportDesignAnalysisToPDF(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -187,6 +189,7 @@ export function exportDesignAnalysisToPDF(analysis: AnalysisResult): void {
 }
 
 export function exportDesignAnalysisToExcel(analysis: AnalysisResult): void {
+  if (!isReviewed(analysis)) throw new Error('Review the source facts before exporting.');
   // Create workbook
   const wb = XLSX.utils.book_new();
 
@@ -350,12 +353,7 @@ async function addDesignVarianceExplanationSheet(wb: XLSX.WorkBook, bids: SavedA
 
           if (cached) {
             console.log(`✅ Found cached explanation for ${phaseKey}:`, cached.short.substring(0, 50) + '...');
-            // Calculate confidence based on variance magnitude and explanation length
-            let confidence = 'High';
-            const variancePct = rows[0].variancePct;
-            if (variancePct < 8) confidence = 'Medium'; // Design services typically have wider acceptable variance
-            if (variancePct < 3) confidence = 'Low';
-            if (cached.short.includes('Unable to') || cached.model === 'fallback') confidence = 'Low';
+            const confidence = 'Unverified AI interpretation';
 
             explanations.push({
               scope: phaseName, // Use clean phase name only
