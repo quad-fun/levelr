@@ -1,0 +1,8 @@
+import Link from 'next/link';
+export default function MarketingShell({ children }: { children: React.ReactNode }) {
+  return <div className="min-h-screen bg-[#f7f9fc] text-[#16263d] selection:bg-blue-200">
+    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-5 md:px-10"><Link href="/" aria-label="Levelr home" className="flex items-center gap-2 text-2xl font-bold tracking-tight"><span aria-hidden="true" className="flex h-8 w-8 items-end gap-1 rounded-lg bg-[#16263d] p-2"><i className="h-2 w-1 bg-blue-300" /><i className="h-3 w-1 bg-white" /><i className="h-4 w-1 bg-blue-300" /></span>levelr<span className="text-blue-600">.</span></Link><nav className="flex flex-wrap items-center gap-5 text-sm font-medium" aria-label="Main navigation"><Link href="/demo" className="hover:text-blue-700">Try the demo</Link><Link href="/pricing" className="hover:text-blue-700">Pricing</Link><Link href="/sign-in" className="hover:text-blue-700">Sign in</Link><Link href="/sign-up" className="rounded-lg bg-[#16263d] px-4 py-2.5 text-white hover:bg-blue-800">Create workspace</Link></nav></div></header>
+    {children}
+    <footer className="mt-20 border-t border-slate-200"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-6 px-5 py-8 text-sm text-slate-600 md:px-10"><p>Levelr · Clearer bids. Better questions.</p><div className="flex gap-5"><Link href="/docs">How it works</Link><Link href="/pricing">Pricing</Link><Link href="/analyze">Your workspace</Link></div><p>AI extracts facts. You check the source and make the decision.</p></div></footer>
+  </div>;
+}

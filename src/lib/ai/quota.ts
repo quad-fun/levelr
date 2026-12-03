@@ -1,28 +1,10 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
-import { privateBlobToken } from '../private-uploads';
-import { reserveCall, type Counter, type CounterStore } from './quota-core';
+import { reserveCall } from './quota-core';
 import { AnalysisServiceError } from './errors';
-const store: CounterStore = {
-  async read(key) {
-    const result = await get(key, { access: 'private', token: privateBlobToken(), useCache: false });
-    if (!result) return null;
-    if (result.statusCode !== 200) throw new Error('Counter unavailable');
-    const value = await new Response(result.stream).json() as Counter;
-    if (![value.count, value.minute, value.minuteCount].every(Number.isSafeInteger)) throw new Error('Invalid counter');
-    return { value, version: result.blob.etag };
-  },
-  async write(key, value, version) {
-    try {
-      await put(key, JSON.stringify(value), { token: privateBlobToken(), access: 'private', addRandomSuffix: false, allowOverwrite: version !== null, ...(version ? { ifMatch: version } : {}), contentType: 'application/json', ttlDays: 2, cacheControlMaxAge: 60 });
-      return true;
-    } catch (error) {
-      if (error instanceof BlobPreconditionFailedError || (error instanceof Error && /already exists/i.test(error.message))) return false;
-      throw error;
-    }
-  },
-};
+import { blobCounterStore } from './blob-counter-store';
+import { entitlement, reserveBilledExtraction } from '../billing/stripe';
+const store = blobCounterStore();
 function limit(name: string, fallback: number) {
   const n = Number(process.env[name] ?? fallback);
   if (!Number.isSafeInteger(n) || n < 1 || n > 10000) throw new Error('Invalid usage configuration');
@@ -42,5 +24,5 @@ async function reserveUsage(userId: string, category: 'ai' | 'uploads') {
   }
 }
 
-export function reserveAIUsage(userId: string) { return reserveUsage(userId, 'ai'); }
-export function reserveUploadUsage(userId: string) { return reserveUsage(userId, 'uploads'); }
+export async function reserveAIUsage(userId: string, operation: string) { await reserveBilledExtraction(userId, operation, () => reserveUsage(userId, 'ai')); }
+export async function reserveUploadUsage(userId: string) { await entitlement(userId); await reserveUsage(userId, 'uploads'); }

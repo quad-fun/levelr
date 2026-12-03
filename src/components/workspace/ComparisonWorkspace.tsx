@@ -12,6 +12,7 @@ import { sampleProposals } from '@/lib/sample-proposals';
 import type { AnalysisResult } from '@/types/analysis';
 import { bidPricing } from '@/lib/analysis/services';
 import ReviewBid from './ReviewBid';
+import BillingUsage from './BillingUsage';
 import WorkspaceBackup from './WorkspaceBackup';
 import dynamic from 'next/dynamic';
 const RFPBuilder = dynamic(() => import('@/components/rfp/RFPBuilder'));
@@ -64,6 +65,7 @@ export default function ComparisonWorkspace() {
   return <main className="min-h-screen bg-slate-50 text-slate-900"><div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
     <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-semibold text-blue-700">LEVELR · BID REVIEW</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Compare bids with evidence</h1><p className="mt-2 max-w-2xl text-slate-600">Extract once, check the source, then compare scope and stated prices. You make the procurement decision.</p></div><a href="/docs" className="text-sm text-blue-700 underline">How it works</a></header>
     <nav aria-label="Workspace" className="my-7 flex flex-wrap gap-2 border-b pb-3">{([['compare', 'Review & compare'], ['backups', 'Backups'], ['tools', 'More tools']] as const).map(([id, label]) => <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === id ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'}`}>{label}</button>)}</nav>
+    <div className="mb-5"><BillingUsage refreshKey={bids.length + jobs.filter(job => ['saved', 'error', 'cancelled'].includes(job.status)).length} /></div>
     {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">{error}</p>}
     {tab === 'backups' && <WorkspaceBackup onRestore={() => { refresh(); setSelected([]); setReviewing(null); }} />}
     {tab === 'tools' && <section><p className="mb-4 text-sm text-slate-600">Optional tools use this device’s workspace. AI-generated RFP text is a draft that needs professional review.</p><div className="mb-5 flex gap-3"><button className="rounded-lg border bg-white px-4 py-2" onClick={() => setTool('rfp')}>Draft an RFP</button><button className="rounded-lg border bg-white px-4 py-2" onClick={() => setTool('projects')}>Project tracker</button></div>{tool === 'rfp' && <RFPBuilder />}{tool === 'projects' && <ProjectManager />}</section>}
