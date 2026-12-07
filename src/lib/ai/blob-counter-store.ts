@@ -2,7 +2,7 @@ import 'server-only';
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { privateBlobToken } from '../private-uploads';
 import type { Counter, CounterStore } from './quota-core';
-export function blobCounterStore(ttlDays = 2): CounterStore { return {
+export function blobCounterStore(ttlDays: number | null = 2): CounterStore { return {
   async read(key) {
     const result = await get(key, { access: 'private', token: privateBlobToken(), useCache: false });
     if (!result) return null;
@@ -13,7 +13,7 @@ export function blobCounterStore(ttlDays = 2): CounterStore { return {
   },
   async write(key, value, version) {
     try {
-      await put(key, JSON.stringify(value), { token: privateBlobToken(), access: 'private', addRandomSuffix: false, allowOverwrite: version !== null, ...(version ? { ifMatch: version } : {}), contentType: 'application/json', ttlDays, cacheControlMaxAge: 60 });
+      await put(key, JSON.stringify(value), { token: privateBlobToken(), access: 'private', addRandomSuffix: false, allowOverwrite: version !== null, ...(version ? { ifMatch: version } : {}), contentType: 'application/json', ...(ttlDays === null ? {} : { ttlDays }), cacheControlMaxAge: 60 });
       return true;
     } catch (error) {
       if (error instanceof BlobPreconditionFailedError || (error instanceof Error && /already exists/i.test(error.message))) return false;
