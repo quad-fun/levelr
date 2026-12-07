@@ -7,7 +7,7 @@ export default function HomePage() {
     <section className="mx-auto max-w-7xl px-5 pt-12 pb-9 md:px-10 md:pt-16">
       <p className="text-sm font-semibold uppercase tracking-[.15em] text-blue-700">Bid review, with the evidence</p>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-3xl"><h1 className="text-4xl leading-[1.08] font-semibold tracking-[-.045em] md:text-5xl">See what each bid really includes.</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Compare fees by AIA phase or trade scope. Check the source, explore review flags and add optional services to see the price you’re actually comparing.</p></div>
+        <div className="max-w-3xl"><h1 className="text-4xl leading-[1.08] font-semibold tracking-[-.045em] md:text-5xl">See what each bid really includes.</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Catch insurance exclusions that change a CM bid’s apparent price. Compare construction, AIA design or trade scope, check source-linked flags and add quoted options to compare on a clearer basis.</p></div>
         <div><Link href="/sign-up" className="inline-block rounded-lg bg-blue-700 px-6 py-3.5 font-semibold text-white hover:bg-blue-800">Create your workspace</Link><p className="mt-3 text-sm text-slate-500">Try the full comparison below. No account needed.</p></div>
       </div>
     </section>
