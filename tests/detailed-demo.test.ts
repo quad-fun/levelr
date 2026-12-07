@@ -4,7 +4,7 @@ import { demoScenarios, detailedDemoBids, proposalPage, type DemoKind } from '..
 import { bidPricing } from '../src/lib/analysis/services';
 import { buildDetailedDemoWorkbook } from '../src/lib/demo-export';
 import ExcelJS from 'exceljs';
-for(const kind of ['design','trade'] as DemoKind[]) {
+for(const kind of ['design','trade','construction'] as DemoKind[]) {
   test(`${kind} sample reconciles all three base prices without estimates`,()=>{
     const bids=detailedDemoBids(kind);
     assert.equal(bids.length,3);
@@ -20,7 +20,7 @@ for(const kind of ['design','trade'] as DemoKind[]) {
     const selected=demoScenarios[kind].options.filter(option=>option.recommended).map(option=>option.id);
     const bids=detailedDemoBids(kind,selected,'Owner allowance',[1000,null,0]);
     const book=await buildDetailedDemoWorkbook(kind,bids,selected);const reopened=new ExcelJS.Workbook();await reopened.xlsx.load(await book.xlsx.writeBuffer());
-    assert.ok(reopened.getWorksheet(kind==='design'?'AIA phase detail':'Trade scope detail'));
+    assert.ok(reopened.getWorksheet(kind==='design'?'AIA phase detail':kind==='construction'?'CM scope detail':'Trade scope detail'));
     assert.equal(reopened.getWorksheet('Review flags')!.rowCount,16);
     assert.equal(reopened.getWorksheet('Summary')!.getCell('E5').result,bidPricing(bids[0]).adjusted);
     assert.equal(reopened.getWorksheet('Review flags')!.getCell('F5').value,demoScenarios[kind].bids[0].flags[0].quote);
@@ -56,4 +56,27 @@ test('real comparisons use reviewed facts, preserve unknowns and do not invent i
   const book=await buildDetailedDemoWorkbook('design',bids,[],view);
   assert.ok(!String(book.getWorksheet('Summary')!.getCell('A1').value).includes('synthetic'));
   assert.match(String(book.getWorksheet('Review flags')!.getCell('A2').value),/Reviewed proposal data/);
+});
+
+
+test('CM insurance addition changes price ranking without double counting included premiums',async()=>{
+  const { comparisonView }=await import('../src/lib/comparison-view');
+  const base=detailedDemoBids('construction');
+  const view=comparisonView(base);
+  assert.equal(view.kind,'construction');
+  assert.equal(view.title,'Construction / CM scope comparison');
+  const liability=view.options.find(option=>option.name.includes('GL + umbrella'))!;
+  assert.deepEqual(view.includedOptions![liability.id],[0,2]);
+  const leveled=detailedDemoBids('construction',['insurance']);
+  assert.deepEqual(base.map(bid=>bidPricing(bid).adjusted),[53500000,52200000,53800000]);
+  assert.deepEqual(leveled.map(bid=>bidPricing(bid).adjusted),[53500000,53950000,53800000]);
+  assert.deepEqual(leveled.map(bid=>bidPricing(bid).options),[0,1750000,0]);
+  assert.equal(leveled[1].trust!.extraction.line_items.find(item=>item.category_code==='INSURANCE')!.included_in_total,'no');
+  assert.ok(leveled.every(bid=>bid.trust!.extraction.review_flags.some(flag=>flag.title.includes('Builders risk'))));
+  assert.ok(leveled[2].trust!.extraction.review_flags.some(flag=>flag.title.includes('$100,000')));
+  const book=await buildDetailedDemoWorkbook('construction',leveled,['insurance']);
+  const reopened=new ExcelJS.Workbook();await reopened.xlsx.load(await book.xlsx.writeBuffer());
+  assert.equal(reopened.getWorksheet('Summary')!.getCell('E6').result,53950000);
+  assert.ok(reopened.getWorksheet('CM scope detail'));
+  assert.ok(reopened.getWorksheet('Review flags')!.getSheetValues().flat(2).some(value=>String(value).includes('3.5% of the USD 50,000,000.00')));
 });
