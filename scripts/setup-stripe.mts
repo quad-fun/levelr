@@ -1,16 +1,21 @@
-// Run with a Stripe sandbox key first. Never prints API keys or webhook secrets.
+// Run with a sandbox key first. Never prints credentials or signing secrets.
 import Stripe from 'stripe';
-import { STARTER_PLAN } from '../src/lib/billing/plan';
-import { validPrice } from '../src/lib/billing/policy';
+import { PROJECT_PACK, TEAM_PLAN } from '../src/lib/billing/plan';
+import { validProjectPrice } from '../src/lib/billing/policy';
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) throw new Error('Set STRIPE_SECRET_KEY in an ignored environment file.');
 if (key.includes('_live_') && !process.argv.includes('--live')) throw new Error('Live catalog creation requires --live. Use a sandbox key first.');
 const stripe = new Stripe(key, { maxNetworkRetries: 1 });
-const prices = await stripe.prices.list({ lookup_keys: [STARTER_PLAN.lookupKey], limit: 10 });
-let price = prices.data[0];
-if (price && !validPrice(price)) throw new Error('Existing lookup key has different pricing. Review it in Stripe before continuing.');
-if (!price) {
-  const product = await stripe.products.create({ name: 'Levelr Starter', description: `${STARTER_PLAN.extractions} bid extraction attempts per monthly billing period. Unlimited local comparisons and exports of saved bids.`, metadata: { app: 'levelr', plan: 'starter', included_extractions: String(STARTER_PLAN.extractions) } }, { idempotencyKey: 'levelr-starter-10-product-v2' });
-  price = await stripe.prices.create({ product: product.id, currency: 'usd', unit_amount: STARTER_PLAN.monthlyPrice * 100, recurring: { interval: 'month' }, tax_behavior: 'exclusive', metadata: { included_extractions: String(STARTER_PLAN.extractions) }, lookup_key: STARTER_PLAN.lookupKey }, { idempotencyKey: 'levelr-starter-10-monthly-price-v2' });
+for (const plan of [
+  { id: 'project', name: PROJECT_PACK.name, price: PROJECT_PACK.price, extractions: PROJECT_PACK.extractions, lookupKey: PROJECT_PACK.lookupKey, recurring: false },
+  { id: 'team', name: TEAM_PLAN.name, price: TEAM_PLAN.monthlyPrice, extractions: TEAM_PLAN.extractions, lookupKey: TEAM_PLAN.lookupKey, recurring: true },
+]) {
+  const prices = await stripe.prices.list({ lookup_keys: [plan.lookupKey], limit: 10 });
+  let price = prices.data[0];
+  if (!price) {
+    const product = await stripe.products.create({ name: `Levelr ${plan.name}`, description: plan.recurring ? 'Team rollout by enquiry. Features and launch timing agreed before payment; self-service Team checkout is not enabled.' : 'One-time purchase of 20 bid extraction attempts. No subscription or automatic renewal. Credits do not expire. History remains on your device.', metadata: { app: 'levelr', plan: plan.id, included_extractions: String(plan.extractions), sales_motion: plan.recurring ? 'contact' : 'checkout' } }, { idempotencyKey: `levelr-${plan.id}-product-v1` });
+    price = await stripe.prices.create({ product: product.id, currency: 'usd', unit_amount: plan.price * 100, ...(plan.recurring ? { recurring: { interval: 'month' as const } } : {}), tax_behavior: 'exclusive', metadata: { app: 'levelr', plan: plan.id, included_extractions: String(plan.extractions) }, lookup_key: plan.lookupKey }, { idempotencyKey: `levelr-${plan.id}-price-v1` });
+  }
+  if (plan.id === 'project' ? !validProjectPrice(price) : !(price.active && price.unit_amount === plan.price * 100 && price.currency === 'usd' && price.type === 'recurring' && price.recurring?.interval === 'month' && price.recurring.interval_count === 1 && price.metadata.plan === 'team' && price.metadata.included_extractions === '100')) throw new Error('Existing lookup key has different pricing. Review it in Stripe before continuing.');
+  console.log(JSON.stringify({ plan: plan.id, mode: price.livemode ? 'live' : 'sandbox', productId: price.product, priceId: price.id, usd: plan.price, extractions: plan.extractions, selfServiceCheckout: !plan.recurring }));
 }
-console.log(JSON.stringify({ mode: price.livemode ? 'live' : 'sandbox', productId: price.product, STRIPE_PRICE_ID: price.id, monthlyUSD: STARTER_PLAN.monthlyPrice, includedExtractions: STARTER_PLAN.extractions }));

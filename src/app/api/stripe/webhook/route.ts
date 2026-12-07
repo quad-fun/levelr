@@ -16,6 +16,9 @@ export async function POST(request: Request) {
   try { stripe = stripeClient(); event = stripe.webhooks.constructEvent(Buffer.concat(chunks), signature, secret); }
   catch { return Response.json({ error: 'Invalid signature or webhook configuration' }, { status: 400 }); }
   try {
+    // One-time grants are read from current Stripe sessions on each entitlement check.
+    // There is no credit increment here for a duplicate or reordered event to replay.
+    if (isRiskEvent(event.type)) console.warn(JSON.stringify({ event: 'billing_review_required', stripeEventId: event.id, type: event.type }));
     const subscriptionIds = await resolveEventSubscriptions(stripe, event);
     if (!subscriptionIds.length) return Response.json({ received: true });
     for (const subscriptionId of subscriptionIds) {

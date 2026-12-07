@@ -16,8 +16,8 @@ async function reserveUsage(userId: string, category: 'ai' | 'uploads') {
     if (!secret) throw new Error('Missing secret');
     const day = new Date().toISOString().slice(0, 10);
     const user = createHmac('sha256', secret).update(userId).digest('hex');
-    await reserveCall(store, `system/usage/${category}/${day}/global.json`, limit(category === 'ai' ? 'AI_GLOBAL_DAILY_LIMIT' : 'UPLOAD_GLOBAL_DAILY_LIMIT', category === 'ai' ? 100 : 50), 30);
-    await reserveCall(store, `system/usage/${category}/${day}/${user}.json`, limit(category === 'ai' ? 'AI_USER_DAILY_LIMIT' : 'UPLOAD_USER_DAILY_LIMIT', 10), 5);
+    await reserveCall(store, `system/usage/${category}/${day}/global.json`, limit(category === 'ai' ? 'AI_GLOBAL_DAILY_LIMIT' : 'UPLOAD_GLOBAL_DAILY_LIMIT', 100), 30);
+    await reserveCall(store, `system/usage/${category}/${day}/${user}.json`, limit(category === 'ai' ? 'AI_USER_DAILY_LIMIT' : 'UPLOAD_USER_DAILY_LIMIT', 25), 5);
   } catch (error) {
     if (error instanceof AnalysisServiceError) throw error;
     throw new AnalysisServiceError('USAGE_UNAVAILABLE', 'Usage protection is temporarily unavailable. Please try again later.', 503);

@@ -17,7 +17,7 @@ Sonnet 4.6 standard API rates are $3/million input tokens and $15/million output
 
 Vercel Pro starts at $20/month with $20 infrastructure usage credit. Small pilot traffic should usually fit within that infrastructure credit, but actual function/transfer/build usage is billed by the plan. Clerk Hobby is free up to 50,000 monthly retained users per app; paid features/add-ons are separate. Temporary Blob storage should be small at pilot volume because files are deleted. Storage, read/write operations and transfer are metered; region and private-read/function transfer affect rates. Allow a few dollars of contingency and check both Vercel and Anthropic usage dashboards.
 
-Thus an illustrative pilot with one Pro developer seat, free Clerk and 100 typical extractions is about $26/month plus tax/domain/overages; 1,000 typical extractions about $80/month. Larger extractions can instead reach about $47/$290 respectively. Existing daily limits (10/user, 100/global) are request controls, not a billing subscription or exact dollar cap.
+Thus an illustrative pilot with one Pro developer seat, free Clerk and 100 typical extractions is about $26/month plus tax/domain/overages; 1,000 typical extractions about $80/month. Larger extractions can instead reach about $47/$290 respectively. Current default daily limits (25/user, 100/global) are request controls, not a billing subscription or exact dollar cap.
 
 Sources: [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), [Vercel pricing](https://vercel.com/pricing), [Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing), [Clerk pricing](https://clerk.com/pricing).
 
